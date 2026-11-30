@@ -653,11 +653,11 @@ function vBugun(){
     chips='<span class="chip">Tur '+wk+' / 4 · '+((p.seq||0)%cy.length+1)+'. antrenman</span>'+(d.pool?'<span class="chip pool">Havuz günü</span>':'')+(d.sauna?'<span class="chip hot">Sauna</span>':'')}
   const done=p.hist.some(x=>x.d===iso());
   h+='<section class="card hero"><div class="sm mut">'+DAYS[t]+', '+trDate(iso())+'</div><h1>'+esc(title)+'</h1><div class="row wrap">'+chips+'<span class="chip">Yaklaşık '+dur(sess.it)+' dk</span>'+(done?'<span class="chip ok">Bugün tamamlandı</span>':'')+'</div>'+
-    '<button class="btn blk" data-a="'+(p.run?'tab':'start')+'" data-v="'+(p.run?'run':'today')+'">'+(p.run?'Antrenmana devam et':'Antrenmanı başlat')+'</button></section>';
+    '<button class="btn blk" data-a="'+(p.run&&!p.run.segs?'tab':'start')+'" data-v="'+(p.run&&!p.run.segs?'run':'today')+'">'+(p.run&&!p.run.segs?'Antrenmana devam et':'Antrenmanı başlat')+'</button></section>';
   {const w0=p.w0||p.w,tg=p.target,pc=Math.max(0,Math.min(100,w0!==tg?(w0-p.w)/(w0-tg)*100:100)),ph={zay:'Zorlu zayıflama',kes:'Sıkı yağ yakımı, kas korumalı',rek:'Yağ yak, kas yap',kas:'Yağsız kas kazanımı',form:'Formu koruma'}[G(p)];
   h+='<section class="card"><div class="row sp"><h3>Hedef yolu</h3><span class="dose">'+p.w.toFixed(1)+' → '+tg+' kg</span></div><div class="bar"><i style="width:'+pc+'%;background:var(--good)"></i></div><p class="sm mut">Aşama: '+ph+'. '+(p.w>tg+0.5?(c.loss>0.05?'Bu kaloriyle haftada yaklaşık '+c.loss.toFixed(1).replace('.',',')+' kg; hedefe yaklaşık '+c.weeks+' hafta.':'Hedefin şu anki kilonun altında ama seçili hedef kalori açığı vermiyor; Profil sekmesinden hedefi değiştir.'):p.w<tg-0.5?'Hedefin kilo almak; kalori fazlası veriliyor.':'Hedef kilondasın.')+' Tartını girdikçe kalori, protein, diyet porsiyonları ve antrenman kendiliğinden güncellenir.</p></section>'}
   h+=poolCard(p);
-  {const rs=Math.min(p.rseq||0,RUNP.length-1),rr=RUNP[rs];h+='<section class="card"><div class="row sp"><div class="grow"><div class="xs mut">Koşu programı · '+(rs+1)+' / '+RUNP.length+'</div><h3>'+rr[0]+'</h3></div><span class="chip">'+runMin(rr[1])+' dk</span></div>'+(p.run?'':'<button class="btn sm ghost" data-a="rstart" data-v="'+rs+'">Koşuyu başlat</button>')+'</section>'}
+  {const rs=Math.min(p.rseq||0,RUNP.length-1),rr=RUNP[rs];h+='<section class="card"><div class="row sp"><div class="grow"><div class="xs mut">Koşu programı · '+(rs+1)+' / '+RUNP.length+'</div><h3>'+rr[0]+'</h3></div><span class="chip">'+runMin(rr[1])+' dk</span></div>'+(p.run&&p.run.segs?'<button class="btn sm ghost" data-a="tab" data-v="run">Yarım kalan koşuya devam et</button>':p.run?'':'<button class="btn sm ghost" data-a="rstart" data-v="'+rs+'">Koşuyu başlat</button>')+'</section>'}
   const mon=new Date();mon.setDate(mon.getDate()-t);const wkDone=p.hist.filter(x=>x.d>=iso(mon)).length;
   h+='<section class="tiles"><div class="tile"><b>'+c.kcal+'</b><span>günlük kalori hedefi</span></div><div class="tile"><b>'+c.prot+' g</b><span>günlük protein</span></div><div class="tile"><b>'+wkDone+' / '+p.days+'</b><span>bu hafta antrenman</span></div><div class="tile"><b>'+p.w.toFixed(1)+' kg</b><span>hedef '+p.target+' kg</span></div></section>';
   const wat=p.water[iso()]||0;
@@ -844,7 +844,7 @@ const ACT={
     else ci=+v.slice(1);
     if(ci>=0){title=p.custom[ci].name;items=p.custom[ci].it}
     if(!items||!items.length)return false;
-    p.run={title,ci,si,t0:Date.now(),it:items.map(o=>Object.assign({},o,{done:o.m?[0]:Array(o.s).fill(0)}))};ui.tab='run';save()},
+    ui.kr=null;p.run={title,ci,si,t0:Date.now(),it:items.map(o=>Object.assign({},o,{done:o.m?[0]:Array(o.s).fill(0)}))};ui.tab='run';save()},
   set(v){const a=v.split('-'),o=P().run.it[+a[0]];o.done[+a[1]]=o.done[+a[1]]?0:1;
     if(o.done[+a[1]]&&!o.m)startRest(o.rest||60,'Dinlenme');save()},
   timer(v){const o=P().run.it[+v];startRest(o.m*60,EX[o.x].n);return false},
