@@ -204,6 +204,18 @@ const ART={
  sup:{A:{h:[88,84],s:[78,86],p:[52,86],a:[90,88,102,88],l:[34,86,14,86]},B:{h:[90,74],s:[79,80],p:[52,86],a:[92,76,104,70],l:[34,82,14,74]}},
  hs:{A:{h:[60,78],s:[60,66],p:[60,38],a:[60,80,60,92],l:[60,20,60,2]},B:{h:[60,76],s:[60,64],p:[60,36],a:[60,79,60,92],l:[60,18,60,0]},pr:[['l',68,-6,68,92]]},
  lsit:{A:{h:[50,20],s:[50,32],p:[50,60],a:[50,46,50,62],l:[70,64,90,70]},B:{h:[50,20],s:[50,32],p:[50,60],a:[50,46,50,62],l:[70,60,90,60]},pr:[['l',40,64,60,64],['l',50,64,50,92]]},
+ equad:{b:'std',A:{l:[61,73,60,92],l2:[60,73,60,92]},B:{a:[62,42,72,58],l:[62,74,74,62],l2:[60,73,60,92]}},
+ ehip:{A:{h:[56,24],s:[56,36],p:[54,62],a:[58,48,62,60],l:[74,64,76,92],l2:[46,86,26,88]},B:{h:[62,26],s:[62,38],p:[60,66],a:[64,50,70,62],l:[78,66,78,92],l2:[48,88,26,90]}},
+ eglu:{A:Object.assign({},LIE,{a:[44,80,58,74],l:[70,70,86,74]}),B:Object.assign({},LIE,{a:[44,76,58,66],l:[64,62,50,56]})},
+ ecalf:{A:{h:[64,20],s:[62,32],p:[54,58],a:[74,34,85,30],l:[42,76,32,92],l2:[64,74,66,92]},B:{h:[68,22],s:[66,34],p:[58,58],a:[76,36,85,32],l:[44,76,32,92],l2:[68,74,66,92]},pr:[['l',86,0,86,92]]},
+ eadd:{f:1,A:{h:[60,36],s:[60,48],p:[60,76],a:[52,64,56,84],a2:[68,64,64,84],l:[42,80,56,88],l2:[78,80,64,88]},B:{h:[60,42],s:[60,54],p:[60,76],a:[52,68,56,84],a2:[68,68,64,84],l:[40,84,56,88],l2:[80,84,64,88]}},
+ echest:{b:'std',A:{a:[56,36,46,34]},B:{h:[62,14],s:[63,26],a:[54,30,42,28]},pr:[['l',40,0,40,92]]},
+ eshd:{b:'fst',A:{},B:{a:[58,34,74,32],a2:[76,40,66,36]}},
+ etri:{b:'fst',A:{},B:{a:[50,12,60,22],a2:[70,10,54,10]}},
+ elat:{A:{h:[50,40],s:[50,52],p:[46,74],a:[56,62,62,72],l:[60,88,30,88]},B:{h:[86,80],s:[76,76],p:[46,74],a:[90,84,104,86],l:[60,88,30,88]}},
+ ecat:{A:{h:[92,70],s:[82,60],p:[48,60],a:[82,76,82,91],l:[48,78,26,90]},B:{h:[94,52],s:[82,64],p:[48,64],a:[82,78,82,91],l:[48,80,26,90]}},
+ ecobra:{A:{h:[88,82],s:[78,84],p:[52,86],a:[84,86,90,90],l:[34,87,14,88]},B:{h:[84,56],s:[76,66],p:[52,86],a:[82,78,86,90],l:[34,87,14,88]}},
+ eneck:{b:'fst',A:{},B:{h:[67,18],a:[46,18,58,10]}},
  cx:{b:'fst',A:{a:[40,30,30,22],a2:[80,30,90,22]},B:{a:[50,44,57,54],a2:[70,44,63,54]},d:{db:1}}
 };
 function frame(a,k){const b=a.b?B[a.b]:{};const o=Object.assign({},b,a[k]);o.f=b.f||a.f;o.a2=o.a2||o.a;o.l2=o.l2||o.l;return o}
@@ -327,6 +339,19 @@ const EX={
  sup:{n:'Superman',g:'Kalistenik',art:'sup',h:['Yüzüstü yat, kollar ileride.','Kollarını, göğsünü ve bacaklarını aynı anda yerden kaldır.','1-2 saniye tut, yavaşça indir.'],t:'Boynunu geriye kırma; bakışın yerde olsun.'},
  hs:{n:'Duvarda Amuda Kalkış',g:'Kalistenik',art:'hs',h:['Ellerini duvarın 15-20 cm önüne koy.','Bacaklarını duvara doğru at ve topuklarını yasla.','Kollar kilitli, karın sıkı; süreyi tamamla.'],t:'Önce pike şınavda rahatla. Yüksek tansiyon ya da göz tansiyonun varsa yapma.'},
  lsit:{n:'L-Sit',g:'Kalistenik',art:'lsit',h:['Paralel barlara ya da iki sehpaya ellerini koy.','Kollarını kilitle, vücudunu kaldır.','Bacaklarını öne doğru düz uzat ve tut.'],t:'Zor geliyorsa dizlerini çekerek başla.'},
+ eham:{n:'Arka Bacak Esnetme',g:'Esneme',art:'str',h:['Yere otur, bacaklarını öne uzat.','Belini yuvarlamadan kalçadan öne eğil, ellerinle ayak bileklerine uzan.','Uyluğun arkasında gerginlik hissettiğin yerde 30 saniye kal.'],t:'Ayak uçlarına değmek şart değil; önemli olan sırtın düz kalması.'},
+ equad:{n:'Ön Bacak Esnetme',g:'Esneme',art:'equad',side:1,h:['Ayakta dur, bir yere tutun.','Bir ayağını arkadan tutup topuğunu kalçana çek.','Dizler yan yana, kalça öne doğru; 30 saniye tut, taraf değiştir.'],t:'Belini çukurlaştırma; gerginliği uyluğun önünde hisset.'},
+ ehip:{n:'Kalça Fleksör Esnetme',g:'Esneme',art:'ehip',side:1,h:['Bir dizin yerde, diğer ayağın önde olacak şekilde hamle pozisyonu al.','Gövden dik, kalçanı öne doğru it.','Arkadaki bacağın kasık bölgesinde gerginlikle 30 saniye kal, taraf değiştir.'],t:'Masa başında çalışanlar için en faydalı esnetme; ön diz ayak bileğini geçmesin.'},
+ eglu:{n:'Kalça Esnetme (4 şekli)',g:'Esneme',art:'eglu',side:1,h:['Sırtüstü yat, dizlerini bük.','Bir ayak bileğini diğer dizinin üstüne koy.','Alttaki bacağı ellerinle göğsüne çek; 30 saniye tut, taraf değiştir.'],t:'Başın ve omuzların yerde kalsın; kalçanın dışında gerginlik hissetmelisin.'},
+ ecalf:{n:'Baldır Esnetme',g:'Esneme',art:'ecalf',side:1,h:['Ellerini duvara daya, bir ayağını geriye at.','Arkadaki topuğu yere bastır, dizini düz tut.','Öne doğru yaslan; 30 saniye tut, taraf değiştir.'],t:'Arkadaki ayak ucu tam karşıya baksın.'},
+ eadd:{n:'İç Bacak Esnetme (kelebek)',g:'Esneme',art:'eadd',h:['Yere otur, ayak tabanlarını birleştir.','Ayaklarını tut, dizlerini yere doğru bırak.','Sırtın düz, hafifçe öne eğil; 30 saniye kal.'],t:'Dizleri elle bastırma; yerçekimi yeterli.'},
+ echest:{n:'Göğüs Esnetme',g:'Esneme',art:'echest',side:1,h:['Bir kolunu omuz hizasında duvara ya da kapı kasasına daya.','Gövdeni ters yöne doğru yavaşça çevir.','Göğsünün önünde gerginlikle 30 saniye kal, taraf değiştir.'],t:'Omzunu kulağına doğru kaldırma.'},
+ eshd:{n:'Omuz Esnetme',g:'Esneme',art:'eshd',side:1,h:['Bir kolunu göğsünün önünden karşıya uzat.','Diğer kolunla dirseğin üstünden kendine doğru çek.','30 saniye tut, taraf değiştir.'],t:'Gövdeni döndürme; yalnızca kol hareket etsin.'},
+ etri:{n:'Arka Kol Esnetme',g:'Esneme',art:'etri',side:1,h:['Bir kolunu yukarı kaldır, dirseğini büküp elini sırtına indir.','Diğer elinle dirseğini başının arkasına doğru hafifçe it.','30 saniye tut, taraf değiştir.'],t:'Başını öne eğme; bakışın karşıda.'},
+ elat:{n:'Çocuk Pozu',g:'Esneme',art:'elat',h:['Dizlerinin üstüne otur, kalçanı topuklarına yasla.','Kollarını öne uzatarak gövdeni yere doğru indir.','Alnın yerde, nefes alıp vererek 30-45 saniye kal.'],t:'Sırt, bel ve omuzları birlikte gevşetir.'},
+ ecat:{n:'Kedi-İnek',g:'Esneme',art:'ecat',h:['Eller omuz altında, dizler kalça altında dört ayak üstü dur.','Nefes verirken sırtını yukarı kamburlaştır, başını indir.','Nefes alırken belini çukurlaştır, göğsünü ve başını kaldır; 30 saniye yavaşça tekrarla.'],t:'Hızlı yapma; her nefeste bir hareket.'},
+ ecobra:{n:'Kobra',g:'Esneme',art:'ecobra',h:['Yüzüstü yat, ellerini omuzlarının altına koy.','Kollarını düzleştirerek göğsünü kaldır, kalçan yerde kalsın.','Karnında gerginlikle 20-30 saniye kal.'],t:'Belde sıkışma hissedersen dirseklerinin üstünde kal.'},
+ eneck:{n:'Boyun Esnetme',g:'Esneme',art:'eneck',side:1,h:['Dik otur ya da ayakta dur.','Başını bir omzuna doğru yatır, aynı taraftaki elinle hafifçe destekle.','20-30 saniye tut, taraf değiştir.'],t:'Başını çekme, yalnızca ağırlığını bırak; omuzlar aşağıda.'},
  yuru:{n:'Açık Hava Yürüyüşü',g:'Toparlanma',art:'walk',keep:1,h:['Rahat ayakkabıyla tempolu yürü.','Günü 8-10 bin adımla tamamla.','Nabız hafif yükselsin, zorlanma olmasın.'],t:'Dinlenme gününde yağ yakımını sürdürür.'}
 };
 const CARE={
@@ -340,10 +365,11 @@ const CARE={
  'Kardiyo':['İlk 3-5 dakikayı ısınma, son 3 dakikayı soğuma olarak kullan.','Göğüs ağrısı, baş dönmesi ya da nefes darlığında hemen dur.','Dik dur, tutamaklara asılma.'],
  'Havuz':['Havuza girmeden önce duş al, suya yavaş alış.','Kramp girerse kenara tutun ve kası esnet.','Antrenmandan sonra su iç; suda terlediğini fark etmezsin.'],
  'Toparlanma':['Zorlamadan, rahat nefesle yap.','Ağrı hissettiğin noktada dur.'],
+ 'Esneme':['Yaylanma; pozisyonu sabit tut.','Hafif gerginlik hisset, ağrıya kadar zorlama.','Esnemeyi antrenmanın sonunda, kasların sıcakken yap.'],
  'Kalistenik':['Tekrar sayısından önce formu oturt; bozuk formla yapılan tekrar sayılmaz.','Zor gelen hareketin kolay sürümüyle başla, 12 temiz tekrara ulaşınca zorlaştır.','Bilek, omuz ve dirseklerini antrenmandan önce 3-5 dakika ısıt.']
 };
-const BREATH=g=>['Kardiyo','Havuz','Toparlanma'].indexOf(g)>=0?'Nefesini tutma; düzenli ve derin nefes al. Konuşamayacak kadar zorlanıyorsan tempoyu düşür.':'Nefes: zorlandığın kısımda (iterken, çekerken, kalkarken) nefes ver, dönüşte nefes al. Tempo: 1 saniyede kaldır, 2-3 saniyede indir. Yanma normaldir; keskin ağrıda hareketi bırak.';
-const GROUPS=['Tümü','Göğüs','Sırt','Omuz','Kol','Bacak','Kalça','Karın','Kalistenik','Kardiyo','Havuz','Toparlanma'];
+const BREATH=g=>g==='Esneme'?'Nefesini tutma; her nefes verişte biraz daha gevşe. Her esnetmeyi en az 30 saniye tut.':['Kardiyo','Havuz','Toparlanma'].indexOf(g)>=0?'Nefesini tutma; düzenli ve derin nefes al. Konuşamayacak kadar zorlanıyorsan tempoyu düşür.':'Nefes: zorlandığın kısımda (iterken, çekerken, kalkarken) nefes ver, dönüşte nefes al. Tempo: 1 saniyede kaldır, 2-3 saniyede indir. Yanma normaldir; keskin ağrıda hareketi bırak.';
+const GROUPS=['Tümü','Göğüs','Sırt','Omuz','Kol','Bacak','Kalça','Karın','Kalistenik','Kardiyo','Havuz','Esneme','Toparlanma'];
 
 /* ---------- önerilen program ---------- */
 const S=(x,s,r,rest)=>({x,s,r,rest:rest||60}),C=(x,m,n)=>({x,m,n});
@@ -370,6 +396,7 @@ Object.assign(TPL,{
 });
 const WEEKNOTE=['','1. tur: uyum. Tekniği oturt; son 2 tekrarın zor geçtiği ağırlığı seç.','2. tur: her sette 1-2 tekrar ekle ya da ağırlığı bir kademe artır.','3. tur: ana hareketlerde 1 set fazla. Kardiyo aralıklarında hızı artır.','4. tur: zirve. Dinlenmeler 15 sn kısa, ağırlıklar en yüksek seviyede.'];
 const cycle=p=>{const drop=p.days>=6?[]:p.days==5?[4]:p.days==4?[4,3]:[4,3,5];return (p.sex==='e'?['A','B','C','D','E','F']:['WB','WA','C','WE','WD','WF']).filter((k,i)=>drop.indexOf(i)<0)};
+const STRX={'Bacak ve kalça':['eham','equad','ehip','eglu','ecalf'],'Göğüs, sırt, omuz':['echest','eshd','etri','elat','eneck'],'Tüm vücut':['eham','ehip','eglu','echest','eshd','elat','ecobra']};
 function plan(p,week){
   const pd=POOL[p.sex].indexOf(dow())>=0,ag=p.age>=60?2:p.age>=45?1:0;
   return cycle(p).map((k,i)=>{
@@ -383,7 +410,7 @@ function plan(p,week){
         if(week===4)o.rest=Math.max(20,o.rest-15);
         if(['kas','rek','kes'].indexOf(G(p))>=0&&k!=='C'&&/^[0-9]/.test(o.r)&&o.r.indexOf('sn')<0){o.r=o.r.indexOf('/')>0?'8 / bacak':'8-10';o.rest=Math.max(o.rest,90)}
       }else if(!EX[o.x].keep){let f=1;if(p.level==='b')f*=.8;if(G(p)==='kas')f*=.5;if(G(p)==='form')f*=.8;if(G(p)==='rek')f*=.75;o.m=Math.max(5,Math.round(o.m*f))}
-      return o});
+      return o}).reduce((a,o)=>a.concat(o.x==='str'?(STRX[o.n]||STRX['Tüm vücut']).map(x=>({x,s:1,r:EX[x].side?'30 sn / taraf':'30 sn',rest:10,n:'Esneme'})):[o]),[]);
     return {k,i,title:t.t+(pd?' + havuz':''),note:t.note,pool:pd,sauna:pd,it};
   });
 }
@@ -834,7 +861,7 @@ const ACT={
   ex(v){ui.sheet={t:'ex',id:v}},
   closeSheet(v,el,e){if(v||e.target.id==='sheet')ui.sheet=null;else return false},
   pick(v){ui.sheet={t:'pick',day:+v}},
-  picked(v){const d=P().custom[ui.sheet.day];if(d)d.it.push(['Kardiyo','Havuz','Toparlanma'].indexOf(EX[v].g)>=0?C(v,10):S(v,3,'12'));ui.sheet=null;save()},
+  picked(v){const d=P().custom[ui.sheet.day];if(d)d.it.push(EX[v].g==='Esneme'?S(v,1,EX[v].side?'30 sn / taraf':'30 sn',10):['Kardiyo','Havuz','Toparlanma'].indexOf(EX[v].g)>=0?C(v,10):S(v,3,'12'));ui.sheet=null;save()},
   cadd(){const p=P();p.custom.push({name:(p.custom.length+1)+'. Gün',it:[]});save()},
   cdel(v){if(!twice('cd'+v))return false;P().custom.splice(+v,1);save()},
   cidel(v){const a=v.split('-');P().custom[+a[0]].it.splice(+a[1],1);save()},
