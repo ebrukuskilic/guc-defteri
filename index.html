@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#13262b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Güç Defteri">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Güç Defteri</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* Düzen: tek sütun telefon uygulaması; üstte profil, altta sekme çubuğu, ortada kaydırılan içerik */
+:root{
+  --bg:#eef2f1;--card:#ffffff;--ink:#13262b;--mut:#5c6f73;--line:#d6dedc;
+  --acc:#e5482a;--acc-ink:#ffffff;--soft:#fbe7e1;
+  --pool:#1481a8;--pool-soft:#dcedf4;--good:#1f8f5f;--warn:#a86a12;
+  --fd:'Barlow Condensed','Arial Narrow',sans-serif;--fb:'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e1719;--card:#17252a;--ink:#e8f0ef;--mut:#93a6a8;--line:#27393e;
+  --acc:#ff6a47;--acc-ink:#1a0d08;--soft:#3a211b;
+  --pool:#4db8dc;--pool-soft:#143340;--good:#4cc38a;--warn:#e0a94a;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1719;--card:#17252a;--ink:#e8f0ef;--mut:#93a6a8;--line:#27393e;
+  --acc:#ff6a47;--acc-ink:#1a0d08;--soft:#3a211b;
+  --pool:#4db8dc;--pool-soft:#143340;--good:#4cc38a;--warn:#e0a94a;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.45 var(--fb);-webkit-text-size-adjust:100%}
+#app{height:100%;display:flex;flex-direction:column;max-width:560px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--card)}
+.brand{font:700 24px/1 var(--fd);letter-spacing:.02em;text-transform:uppercase}
+.brand b{color:var(--acc)}.brand{white-space:nowrap}#who{min-width:0}
+main{flex:1;overflow-y:auto;padding:16px 16px 96px;display:flex;flex-direction:column;gap:14px;-webkit-overflow-scrolling:touch}
+nav{display:flex;background:var(--card);border-top:1px solid var(--line)}
+nav button{flex:1;min-width:0;background:none;border:0;color:var(--mut);padding:8px 0 10px;font:500 11px/1.2 var(--fb);display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+nav button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--acc);font-weight:600}
+button,select,input{font-family:inherit}
+:focus-visible{outline:2px solid var(--pool);outline-offset:2px}
+h1,h2,h3{margin:0;font-family:var(--fd);text-wrap:balance;text-transform:uppercase;letter-spacing:.02em}
+h1{font-size:30px;line-height:1.05}h2{font-size:22px;line-height:1.1}h3{font-size:18px}
+p{margin:0}
+.mut{color:var(--mut)}.sm{font-size:14px}.xs{font-size:12.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.hero{background:var(--ink);color:var(--bg);border:0}
+.hero .mut{color:inherit;opacity:.72}
+.row{display:flex;align-items:center;gap:10px}.wrap{flex-wrap:wrap}.sp{justify-content:space-between}.grow{flex:1;min-width:0}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font:600 12.5px/1.4 var(--fb);background:var(--bg);color:var(--ink);border:1px solid var(--line);white-space:nowrap}
+.chip.pool{background:var(--pool-soft);color:var(--pool);border-color:transparent}
+.chip.hot{background:var(--soft);color:var(--acc);border-color:transparent}
+.chip.ok{color:var(--good)}
+button.chip{cursor:pointer}button.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn{border:0;border-radius:10px;background:var(--acc);color:var(--acc-ink);font:700 18px/1 var(--fd);letter-spacing:.04em;text-transform:uppercase;padding:13px 16px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.sm{font-size:15px;padding:9px 12px}
+.btn.blk{width:100%}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.tile b{display:block;font:700 28px/1 var(--fd);font-variant-numeric:tabular-nums}
+.tile span{font-size:12.5px;color:var(--mut)}
+.bar{height:10px;border-radius:99px;background:var(--bg);overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;background:var(--pool);border-radius:99px}
+main>*,#sheetIn>*{flex-shrink:0}
+.scroller{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.scroller::-webkit-scrollbar{display:none}
+.ex{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.ex:first-of-type{border-top:0}
+.thumb{width:58px;height:50px;flex:none;border-radius:10px;background:var(--bg);border:1px solid var(--line);padding:0;cursor:pointer;display:grid;place-items:center}
+.thumb svg{width:54px;height:46px}
+.ex .nm{font-weight:600;line-height:1.25}
+.dose{font:700 17px/1 var(--fd);white-space:nowrap;font-variant-numeric:tabular-nums}
+.fig line{stroke:var(--ink);stroke-width:4.4;stroke-linecap:round}
+.fig .bk{opacity:.36}
+.fig .pr,.fig path.pr{stroke:var(--mut);stroke-width:2.2;opacity:.65;fill:none;stroke-linecap:round}
+.fig circle.pr{fill:none}
+.fig .dy{stroke:var(--acc);fill:var(--acc);stroke-width:3.4}
+.fig .hd{fill:var(--ink)}
+.fig .wl{stroke:var(--pool);stroke-width:2;fill:none}.fig .wf{fill:var(--pool);opacity:.16}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.lib{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 10px 10px;text-align:left;color:inherit;cursor:pointer;display:flex;flex-direction:column;gap:4px}
+.lib svg{width:100%;height:96px}
+.lib b{font-weight:600;line-height:1.2}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut);min-width:0}
+input,select{font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:9px 10px;width:100%;min-width:0}
+input.mini{width:62px;padding:6px;text-align:center}
+.sets{display:flex;gap:6px;flex-wrap:wrap}
+.set{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:700 16px/1 var(--fd);cursor:pointer}
+.set.on{background:var(--good);border-color:var(--good);color:#fff}
+.meal{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:4px}
+.meal:first-of-type{border-top:0;padding-top:0}
+.meal ul,.list{margin:0;padding-left:18px;font-size:14.5px}
+.meal li span{color:var(--mut)}
+.chk{width:30px;height:30px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;flex:none;color:#fff;font-weight:700}
+.chk.on{background:var(--good);border-color:var(--good)}
+.note{border-left:4px solid var(--warn);background:var(--card);border-radius:0 10px 10px 0;padding:10px 12px;font-size:14px}
+.note.info{border-color:var(--pool)}
+#sheet{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:5}
+#sheet.on{display:flex}
+#sheet>div{background:var(--card);width:100%;max-width:560px;max-height:88%;overflow-y:auto;border-radius:18px 18px 0 0;padding:16px;display:flex;flex-direction:column;gap:12px}
+#sheet .big svg{width:100%;height:200px;background:var(--bg);border-radius:12px}
+#rest{position:fixed;left:0;right:0;bottom:64px;display:none;justify-content:center;z-index:4;pointer-events:none}
+#rest.on{display:flex}
+#rest>div{pointer-events:auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 14px;display:flex;align-items:center;gap:14px;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+#rest b{font:700 30px/1 var(--fd);font-variant-numeric:tabular-nums;min-width:70px}
+details summary{cursor:pointer;font-weight:600}
+.del{background:none;border:0;color:var(--mut);font-size:20px;line-height:1;padding:6px;cursor:pointer}
+table{border-collapse:collapse;width:100%;font-size:14px}td{padding:5px 0;border-top:1px solid var(--line)}td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+#app{position:fixed;top:0;bottom:0;left:0;right:0;height:auto}header{padding-top:calc(10px + env(safe-area-inset-top))}nav{padding-bottom:env(safe-area-inset-bottom)}#app{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+</style>
+</head>
+<body>
+<div id="app">
+  <header><div class="brand">Güç <b>Defteri</b></div></header>
+  <main id="main"></main>
+  <nav id="nav"></nav>
+</div>
+<div id="rest"><div><span id="restLbl">Dinlenme</span><b id="restT">0:00</b><button class="btn sm ghost" style="color:inherit" data-a="restSkip">Geç</button></div></div>
+<div id="sheet" data-a="closeSheet"><div id="sheetIn"></div></div>
+<script>
+"use strict";
+/* ---------- yardımcılar ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAYS=['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar'];
+const DS=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
+const POOL={k:[0,2,5],e:[1,3,6]};
+const iso=d=>{d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dow=()=>(new Date().getDay()+6)%7;
+const daysSince=s=>Math.max(0,Math.round((new Date(iso()+'T12:00')-new Date(s+'T12:00'))/864e5));
+const trDate=s=>{const p=s.split('-');return p[2]+'.'+p[1]+'.'+p[0]};
+const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- hareket çizimleri (çubuk figür, iki kare arası hareket) ---------- */
+const B={
+ sit:{h:[47,24],s:[46,34],p:[48,62],a:[46,48,52,60],l:[68,62,68,88]},
+ std:{h:[60,14],s:[60,26],p:[60,54],a:[60,40,62,54],l:[60,73,60,92]},
+ fst:{f:1,h:[60,16],s:[60,28],p:[60,56],a:[48,42,47,56],a2:[72,42,73,56],l:[54,74,52,92],l2:[66,74,68,92]},
+ fsit:{f:1,h:[60,20],s:[60,32],p:[60,60],a:[48,46,50,58],a2:[72,46,70,58],l:[50,66,50,88],l2:[70,66,70,88]}
+};
+const SEAT=[['l',38,66,62,66],['l',38,66,36,30],['l',50,66,50,92]],FSEAT=[['l',44,64,76,64],['l',60,64,60,92]];
+const LIE={h:[20,84],s:[30,86],p:[56,86],a:[42,89,54,89]};
+const RUNA={h:[62,16],s:[60,28],p:[58,54],a:[52,40,62,46],a2:[68,40,74,30],l:[70,68,74,90],l2:[50,70,36,62]};
+const RUNB={h:[62,15],s:[60,27],p:[58,53],a:[68,40,74,30],a2:[52,40,62,46],l:[50,70,36,62],l2:[70,68,74,90]};
+const ART={
+ cp:{b:'sit',A:{a:[42,48,56,42]},B:{a:[62,42,78,42]},pr:SEAT,d:{db:1}},
+ pec:{b:'fsit',A:{a:[38,36,36,22],a2:[82,36,84,22]},B:{a:[50,38,55,24],a2:[70,38,65,24]},pr:FSEAT,d:{db:1}},
+ pu:{A:{h:[90,48],s:[80,56],p:[52,68],a:[80,74,82,91],l:[30,84,14,72]},B:{h:[92,72],s:[82,78],p:[52,80],a:[70,70,82,91],l:[30,86,14,74]}},
+ lat:{b:'fsit',A:{a:[42,16,34,3],a2:[78,16,86,3]},B:{a:[40,42,38,27],a2:[80,42,82,27]},pr:FSEAT,d:{bar:1,cable:[60,-8]}},
+ row:{A:{h:[42,30],s:[42,40],p:[42,68],a:[54,48,68,50],l:[62,60,80,68]},B:{h:[38,29],s:[38,40],p:[42,68],a:[30,54,46,52],l:[62,60,80,68]},pr:[['l',30,72,56,72],['l',80,58,80,76],['l',98,50,98,92]],d:{db:1,cable:[98,50]}},
+ sp:{b:'fsit',A:{a:[42,40,42,26],a2:[78,40,78,26]},B:{a:[45,16,47,2],a2:[75,16,73,2]},pr:FSEAT,d:{db:1}},
+ lr:{b:'fst',A:{},B:{a:[40,30,28,29],a2:[80,30,92,29]},d:{db:1}},
+ bc:{b:'std',A:{a:[60,40,63,54]},B:{a:[60,40,71,28]},d:{db:1}},
+ tp:{b:'std',A:{a:[61,40,73,33]},B:{a:[61,40,66,54]},pr:[['l',86,-6,86,92]],d:{db:1,cable:[86,-2]}},
+ lc:{b:'sit',A:{l:[68,62,88,66]},B:{l:[68,62,64,84]},pr:SEAT,d:{pad:1}},
+ le:{b:'sit',A:{l:[68,62,66,87]},B:{l:[68,62,92,60]},pr:SEAT,d:{pad:1}},
+ add:{b:'fsit',A:{l:[40,66,38,88],l2:[80,66,82,88]},B:{l:[54,66,54,88],l2:[66,66,66,88]},pr:FSEAT},
+ abd:{b:'fsit',A:{l:[54,66,54,88],l2:[66,66,66,88]},B:{l:[40,66,38,88],l2:[80,66,82,88]},pr:FSEAT},
+ lp:{A:{h:[28,50],s:[34,58],p:[52,76],a:[44,70,52,82],l:[54,54,72,62]},B:{h:[28,50],s:[34,58],p:[52,76],a:[44,70,52,82],l:[68,60,84,44]},pr:[['l',26,62,48,82],['l',48,82,60,82]],d:{plate:1}},
+ sq:{b:'std',A:{a:[63,40,68,32],l:[61,73,62,92]},B:{h:[58,36],s:[56,47],p:[46,68],a:[60,58,66,50],l:[68,70,62,92]},d:{db:1}},
+ lu:{b:'std',A:{},B:{h:[60,26],s:[60,38],p:[60,64],a:[60,52,62,66],l:[78,68,78,92],l2:[52,84,36,88]}},
+ ht:{A:{h:[18,84],s:[28,86],p:[54,86],a:[38,90,50,90],l:[72,68,80,91]},B:{h:[18,84],s:[28,85],p:[54,70],a:[38,90,50,90],l:[73,66,80,91]}},
+ hy:{A:{h:[84,80],s:[75,73],p:[54,60],a:[70,68,76,66],l:[42,74,30,88]},B:{h:[86,36],s:[77,45],p:[54,60],a:[72,52,78,50],l:[42,74,30,88]},pr:[['l',40,92,56,64],['l',24,92,60,92]]},
+ cr:{A:{h:[24,84],s:[34,86],p:[60,86],a:[30,80,24,78],l:[76,68,90,90]},B:{h:[32,64],s:[38,74],p:[60,86],a:[36,66,32,60],l:[76,68,90,90]}},
+ rc:{A:Object.assign({},LIE,{l:[70,70,86,74]}),B:Object.assign({},LIE,{p:[54,78],l:[50,58,66,52]})},
+ lg:{A:Object.assign({},LIE,{l:[76,85,96,85]}),B:Object.assign({},LIE,{l:[60,66,63,44]})},
+ pl:{A:{h:[90,62],s:[80,68],p:[52,72],a:[80,89,93,89],l:[34,80,14,89]},B:{h:[90,61],s:[80,67],p:[52,69],a:[80,89,93,89],l:[34,79,14,89]}},
+ rt:{A:{h:[34,50],s:[38,62],p:[52,85],a:[50,66,62,72],l:[70,70,86,82]},B:{h:[34,50],s:[38,62],p:[52,85],a:[40,72,46,80],l:[70,70,86,82]},d:{db:1}},
+ mc:{A:{h:[92,52],s:[82,60],p:[52,62],a:[82,76,82,91],l:[36,76,16,90],l2:[68,72,58,86]},B:{h:[92,52],s:[82,60],p:[52,62],a:[82,76,82,91],l:[68,72,58,86],l2:[36,76,16,90]}},
+ run:{A:RUNA,B:RUNB,pr:[['l',26,93,96,93],['l',96,93,90,40],['l',90,40,82,40]]},
+ walk:{A:{h:[60,14],s:[59,26],p:[58,54],a:[54,40,60,52],a2:[64,40,68,50],l:[66,70,68,88],l2:[52,72,46,90]},B:{h:[60,14],s:[59,26],p:[58,54],a:[64,40,68,50],a2:[54,40,60,52],l:[52,72,46,90],l2:[66,70,68,88]},pr:[['l',26,95,96,86],['l',96,86,90,36],['l',90,36,82,36]]},
+ rowm:{A:{h:[62,42],s:[57,52],p:[48,74],a:[66,58,76,60],l:[64,56,80,76]},B:{h:[24,40],s:[27,51],p:[36,74],a:[30,64,44,60],l:[58,68,80,76]},pr:[['l',20,80,94,80],['l',94,80,94,56],['c',94,60,5]],d:{db:1,cable:[94,60]}},
+ bike:{A:{h:[64,14],s:[59,25],p:[52,50],a:[67,34,77,36],l:[66,62,62,82],l2:[60,68,68,86]},B:{h:[64,14],s:[59,25],p:[52,50],a:[67,34,77,36],l:[60,68,68,86],l2:[66,62,62,82]},pr:[['l',52,52,58,84],['l',77,36,72,84],['c',64,84,7],['l',44,93,84,93],['l',58,84,72,84]]},
+ swim:{A:{h:[88,50],s:[78,54],p:[50,56],a:[92,46,106,50],a2:[68,62,58,68],l:[32,58,14,53],l2:[32,60,14,64]},B:{h:[88,50],s:[78,54],p:[50,56],a:[68,62,58,68],a2:[92,46,106,50],l:[32,60,14,64],l2:[32,58,14,53]},w:47},
+ aqua:{A:RUNA,B:RUNB,w:33},
+ sauna:{b:'sit',A:{a:[50,48,60,58]},B:{a:[50,48,60,58]},pr:SEAT.concat([['p','M84 56 q5 -7 0 -14 q-5 -7 0 -14'],['p','M98 62 q5 -7 0 -14 q-5 -7 0 -14'],['l',76,70,106,70]])},
+ str:{A:{h:[40,46],s:[40,57],p:[40,85],a:[50,66,60,72],l:[64,85,88,85]},B:{h:[66,60],s:[57,66],p:[40,85],a:[70,74,86,80],l:[64,85,88,85]}},
+ jj:{b:'fst',A:{},B:{a:[42,16,38,2],a2:[78,16,82,2],l:[50,74,42,92],l2:[70,74,78,92]}},
+ rdl:{b:'std',A:{a:[60,40,62,54]},B:{h:[86,36],s:[76,41],p:[54,54],a:[76,55,76,69],l:[58,73,60,92]},d:{db:1}},
+ bp:{A:{h:[22,62],s:[32,64],p:[58,64],a:[34,74,34,58],l:[74,64,76,91]},B:{h:[22,62],s:[32,64],p:[58,64],a:[33,50,33,36],l:[74,64,76,91]},pr:[['l',14,68,66,68],['l',24,68,24,92],['l',60,68,60,92]],d:{db:1}},
+ pull:{f:1,A:{h:[60,24],s:[60,36],p:[60,64],a:[48,20,44,2],a2:[72,20,76,2],l:[55,80,54,96],l2:[65,80,66,96]},B:{h:[60,10],s:[60,22],p:[60,50],a:[44,22,44,2],a2:[76,22,76,2],l:[55,66,54,82],l2:[65,66,66,82]},pr:[['l',30,0,90,0]]},
+ bor:{A:{h:[86,38],s:[76,42],p:[54,54],a:[76,56,76,70],l:[58,73,60,92]},B:{h:[86,38],s:[76,42],p:[54,54],a:[66,40,72,54],l:[58,73,60,92]},d:{db:1}},
+ fr:{b:'std',A:{a:[60,40,62,54]},B:{a:[72,30,86,28]},d:{db:1}},
+ rf:{b:'fsit',A:{a:[50,38,55,24],a2:[70,38,65,24]},B:{a:[38,36,36,22],a2:[82,36,84,22]},pr:FSEAT,d:{db:1}},
+ fp:{b:'std',A:{a:[72,30,86,26]},B:{a:[56,24,68,20]},pr:[['l',98,-6,98,92]],d:{db:1,cable:[98,22]}},
+ oh:{b:'std',A:{a:[65,10,54,16]},B:{a:[65,10,66,-6]},d:{db:1}},
+ dip:{A:{h:[60,10],s:[60,22],p:[60,50],a:[60,35,60,48],l:[60,66,50,80]},B:{h:[62,26],s:[62,38],p:[58,64],a:[50,34,60,48],l:[60,80,48,90]},pr:[['l',44,48,78,48],['l',78,48,78,92]]},
+ calf:{b:'std',A:{},B:{h:[60,9],s:[60,21],p:[60,49],a:[60,35,62,49],l:[60,68,61,88]},pr:[['l',48,94,74,94]]},
+ kick:{A:{h:[72,22],s:[66,32],p:[52,54],a:[76,40,85,34],l:[54,73,54,92]},B:{h:[72,22],s:[66,32],p:[52,54],a:[76,40,85,34],l:[38,64,22,58],l2:[54,73,54,92]},pr:[['l',87,20,87,92]]},
+ fpu:{A:{h:[90,48],s:[80,56],p:[52,66],a:[80,74,82,91],l:[32,76,14,90]},B:{h:[92,72],s:[82,78],p:[52,82],a:[70,70,82,91],l:[32,86,14,90]}},
+ pike:{A:{h:[78,62],s:[72,52],p:[50,26],a:[80,72,84,91],l:[38,58,24,91]},B:{h:[84,80],s:[76,66],p:[50,32],a:[70,74,84,91],l:[38,62,24,91]}},
+ irow:{A:{h:[30,66],s:[40,68],p:[66,76],a:[40,54,40,40],l:[84,82,100,90]},B:{h:[30,44],s:[40,48],p:[66,64],a:[30,52,40,40],l:[84,76,100,90]},pr:[['l',26,40,54,40]]},
+ bsq:{b:'std',A:{a:[60,40,62,54],l:[61,73,62,92]},B:{h:[58,36],s:[56,47],p:[46,68],a:[66,48,80,46],l:[68,70,62,92]}},
+ wall:{A:{h:[40,34],s:[40,46],p:[40,70],a:[46,58,54,66],l:[62,70,62,92]},B:{h:[40,35],s:[40,47],p:[40,70],a:[46,58,54,66],l:[62,70,62,92]},pr:[['l',33,8,33,92]]},
+ hkr:{A:{h:[60,22],s:[60,32],p:[60,60],a:[60,16,60,2],l:[60,78,60,94]},B:{h:[60,22],s:[60,32],p:[60,60],a:[60,16,60,2],l:[78,56,80,74]},pr:[['l',44,0,76,0]]},
+ hol:{A:{h:[24,82],s:[32,84],p:[56,86],a:[22,78,12,74],l:[74,84,94,82]},B:{h:[26,76],s:[34,80],p:[56,86],a:[24,70,14,62],l:[74,80,94,72]}},
+ sup:{A:{h:[88,84],s:[78,86],p:[52,86],a:[90,88,102,88],l:[34,86,14,86]},B:{h:[90,74],s:[79,80],p:[52,86],a:[92,76,104,70],l:[34,82,14,74]}},
+ hs:{A:{h:[60,78],s:[60,66],p:[60,38],a:[60,80,60,92],l:[60,20,60,2]},B:{h:[60,76],s:[60,64],p:[60,36],a:[60,79,60,92],l:[60,18,60,0]},pr:[['l',68,-6,68,92]]},
+ lsit:{A:{h:[50,20],s:[50,32],p:[50,60],a:[50,46,50,62],l:[70,64,90,70]},B:{h:[50,20],s:[50,32],p:[50,60],a:[50,46,50,62],l:[70,60,90,60]},pr:[['l',40,64,60,64],['l',50,64,50,92]]},
+ cx:{b:'fst',A:{a:[40,30,30,22],a2:[80,30,90,22]},B:{a:[50,44,57,54],a2:[70,44,63,54]},d:{db:1}}
+};
+function frame(a,k){const b=a.b?B[a.b]:{};const o=Object.assign({},b,a[k]);o.f=b.f||a.f;o.a2=o.a2||o.a;o.l2=o.l2||o.l;return o}
+function geo(o,d){
+  const f=o.f,s=o.s,p=o.p,L=[],bk=f?'':'bk';
+  const o1=f?[s[0]-9,s[1]]:s,o2=f?[s[0]+9,s[1]]:s,q1=f?[p[0]-5,p[1]]:p,q2=f?[p[0]+5,p[1]]:p;
+  const limb=(o0,v,c)=>{L.push([o0[0],o0[1],v[0],v[1],c],[v[0],v[1],v[2],v[3],c])};
+  limb(o2,o.a2,bk);limb(q2,o.l2,bk);
+  L.push([o.h[0],o.h[1],s[0],s[1],''],[s[0],s[1],p[0],p[1],'']);
+  if(f)L.push([o1[0],o1[1],o2[0],o2[1],''],[q1[0],q1[1],q2[0],q2[1],'']);
+  limb(q1,o.l,'');limb(o1,o.a,'');
+  const w1=[o.a[2],o.a[3]],w2=[o.a2[2],o.a2[3]],ft=[o.l[2],o.l[3]],D=[],Cc=[];
+  d=d||{};
+  if(d.cable){const m=[(w1[0]+w2[0])/2,(w1[1]+w2[1])/2];D.push([m[0],m[1],d.cable[0],d.cable[1],'pr'])}
+  if(d.bar)D.push([w1[0]-8,w1[1],w2[0]+8,w2[1],'dy']);
+  if(d.plate)D.push([ft[0]-7,ft[1]-7,ft[0]+7,ft[1]+7,'dy']);
+  if(d.db){Cc.push([w1[0],w1[1],3.6]);if(f)Cc.push([w2[0],w2[1],3.6])}
+  if(d.pad)Cc.push([ft[0],ft[1],4]);
+  return {L:D.concat(L),C:Cc,h:o.h}
+}
+function an(n,a,b){return a===b?'':'<animate attributeName="'+n+'" values="'+a+';'+b+';'+a+'" dur="2.6s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines=".4 0 .6 1;.4 0 .6 1"/>'}
+function art(id,anim){
+  const a=ART[id]||ART.str;anim=!!anim;
+  const ga=geo(frame(a,'A'),a.d),gb=geo(frame(a,'B'),a.d),X=anim?ga:gb;
+  let s='<svg class="fig" viewBox="0 -10 120 108" role="img" aria-label="Hareket çizimi">';
+  (a.pr||[]).forEach(p=>{
+    if(p[0]==='l')s+='<line class="pr" x1="'+p[1]+'" y1="'+p[2]+'" x2="'+p[3]+'" y2="'+p[4]+'"/>';
+    else if(p[0]==='c')s+='<circle class="pr" cx="'+p[1]+'" cy="'+p[2]+'" r="'+p[3]+'"/>';
+    else s+='<path class="pr" d="'+p[1]+'"/>';
+  });
+  X.L.forEach((l,i)=>{const m=gb.L[i];
+    s+='<line class="'+l[4]+'" x1="'+l[0]+'" y1="'+l[1]+'" x2="'+l[2]+'" y2="'+l[3]+'">'+(anim?['x1','y1','x2','y2'].map((n,j)=>an(n,l[j],m[j])).join(''):'')+'</line>'});
+  X.C.forEach((c,i)=>{const m=gb.C[i];
+    s+='<circle class="dy" cx="'+c[0]+'" cy="'+c[1]+'" r="'+c[2]+'">'+(anim?an('cx',c[0],m[0])+an('cy',c[1],m[1]):'')+'</circle>'});
+  s+='<circle class="hd" cx="'+X.h[0]+'" cy="'+X.h[1]+'" r="6.6">'+(anim?an('cx',X.h[0],gb.h[0])+an('cy',X.h[1],gb.h[1]):'')+'</circle>';
+  if(a.w){let d='M0 '+a.w+' q5 -3 10 0';for(let i=0;i<11;i++)d+=' t10 0';
+    s+='<rect class="wf" x="0" y="'+a.w+'" width="120" height="'+(98-a.w)+'"/><path class="wl" d="'+d+'"/>'}
+  return s+'</svg>';
+}
+
+/* ---------- hareket kütüphanesi ---------- */
+const EX={
+ cp:{n:'Chest Press',g:'Göğüs',art:'cp',h:['Sırtını ve başını arkalığa yasla, tutamaklar göğüs hizasında olsun.','Nefes vererek kollarını ileri it, dirsekleri kilitleme.','Nefes alarak 2-3 saniyede kontrollü geri dön.'],t:'Omuzlarını kulaklarına çekme; kürek kemiklerin arkalıkta sabit kalsın.'},
+ pec:{n:'Pectoral (Pec Fly)',g:'Göğüs',art:'pec',h:['Dirsekler omuz hizasında, kollar açık başla.','Göğsünü sıkarak kolları önde birleştir, 1 saniye tut.','Yavaşça aç; ağırlık plakaları birbirine değmesin.'],t:'Hareketi kollarla değil göğüs kaslarını sıkarak yap.'},
+ pu:{n:'Dizde Şınav',g:'Göğüs',art:'pu',h:['Eller omuz genişliğinden biraz açık, dizler yerde, gövde düz.','Göğsün yere yaklaşana kadar in, dirsekler 45° açıda.','Yeri iterek yukarı çık, kalçanı düşürme.'],t:'Kolaylaşınca dizleri kaldırıp tam şınava geç.'},
+ lat:{n:'Lat Machine',g:'Sırt',art:'lat',h:['Barı omuzdan geniş tut, dizleri pedin altına sabitle.','Göğsünü hafif yukarı kaldır, barı köprücük kemiğine çek.','Kolların tam uzayana kadar kontrollü bırak.'],t:'Geriye yatıp savrulma; dirseklerini aşağı-geriye sür.'},
+ row:{n:'Low Row',g:'Sırt',art:'row',h:['Dizler hafif bükülü, sırt dik otur.','Tutamağı göbeğine çek, kürek kemiklerini birbirine sıkıştır.','Kolları uzat, sırtı yuvarlamadan öne uzan.'],t:'Belden sallanma; hareket sırt ve dirseklerden gelsin.'},
+ hy:{n:'Hyperextension',g:'Sırt',art:'hy',h:['Ped kalça kemiğinin hemen altında, ayaklar sabit.','Belden katlanarak aşağı in, sırt düz kalsın.','Gövde bacaklarla aynı hizaya gelene kadar kalk.'],t:'Yukarıda beli fazla geriye bükme. Kalçanı sıkarak kalk.'},
+ sp:{n:'Shoulder Press Machine',g:'Omuz',art:'sp',h:['Tutamaklar kulak hizasında, sırt arkalıkta.','Yukarı it, dirsekleri tam kilitleme.','Kontrollü olarak kulak hizasına indir.'],t:'Belini arkalıktan ayırma; karın kaslarını sık.'},
+ lr:{n:'Lateral Raise',g:'Omuz',art:'lr',h:['Dirsekler hafif bükülü, kollar yanda.','Kolları omuz hizasına kadar yana kaldır.','2-3 saniyede yavaşça indir.'],t:'Omuz hizasını geçme, hafif ağırlıkla yüksek tekrar yap.'},
+ bc:{n:'Dumbbell Biceps Curl',g:'Kol',art:'bc',h:['Dirsekler gövdeye yapışık, avuçlar öne baksın.','Dambılları omuza doğru kıvır.','Kolları tam uzatarak yavaşça indir.'],t:'Gövdeyi sallama; dirsek yerinden oynamasın.'},
+ tp:{n:'Triceps Pushdown',g:'Kol',art:'tp',h:['Kablo makinesinde barı tut, dirsekler gövdede sabit.','Barı kalçana doğru aşağı it, kolları tam uzat.','Ön kol yere paralel olana kadar geri bırak.'],t:'Sadece ön kol hareket etsin.'},
+ lp:{n:'Leg Press',g:'Bacak',art:'lp',h:['Ayaklar omuz genişliğinde, platformun ortasında.','Dizler 90° olana kadar ağırlığı indir.','Topuklarından iterek kaldır, dizleri kilitleme.'],t:'Kalçan koltuktan kalkmasın, dizler içe düşmesin.'},
+ sq:{n:'Goblet Squat',g:'Bacak',art:'sq',h:['Dambılı göğsünde tut, ayaklar omuzdan biraz geniş.','Kalçayı geriye vererek uyluklar yere paralel olana kadar çök.','Topuklardan güç alarak kalk.'],t:'Göğüs dik, dizler ayak ucu yönünde.'},
+ lu:{n:'Lunge',g:'Bacak',art:'lu',h:['Dik dur, bir adım öne at.','İki diz de 90° olacak şekilde aşağı in.','Ön topuktan iterek başlangıca dön, bacak değiştir.'],t:'Ön diz ayak ucunu çok geçmesin, gövde dik kalsın.'},
+ lc:{n:'Leg Curl Machine',g:'Bacak',art:'lc',h:['Ped bileklerin hemen üstünde, sırt arkalıkta.','Topukları kalçaya doğru çek, 1 saniye sık.','Yavaşça başlangıca dön.'],t:'Kalçanı koltuktan kaldırma.'},
+ le:{n:'Leg Extension Machine',g:'Bacak',art:'le',h:['Ped ayak bileğinin önünde, dizler koltuk kenarında.','Bacakları tam düzleştir, uyluğu sık.','2-3 saniyede kontrollü indir.'],t:'Ağırlığı savurma; tepe noktada kısa dur.'},
+ add:{n:'Adduction Machine',g:'Bacak',art:'add',h:['Bacaklar açık, pedler dizlerin iç yanında.','Bacakları birbirine doğru kapat.','Yavaşça aç.'],t:'İç bacağı çalıştırır; gövdeyi öne eğme.'},
+ abd:{n:'Abduction Machine',g:'Kalça',art:'abd',h:['Bacaklar kapalı, pedler dizlerin dış yanında.','Bacakları dışa doğru aç, kalçayı sık.','Kontrollü kapat.'],t:'Hafif öne eğilmek kalçayı daha çok çalıştırır.'},
+ ht:{n:'Hip Thrust / Köprü',g:'Kalça',art:'ht',h:['Sırtüstü yat, dizler bükülü, ayaklar kalçaya yakın.','Topuklardan iterek kalçayı kaldır, tepe noktada 2 saniye sık.','Yere değmeden indir ve tekrarla.'],t:'Kolaylaşınca kasığına dambıl ya da plaka koy.'},
+ rdl:{n:'Dumbbell Romanian Deadlift',g:'Kalça',art:'rdl',h:['Dambıllar bacakların önünde, dizler hafif bükülü.','Kalçayı geriye iterek dambılları kaval kemiğine kadar indir.','Kalçayı öne sürerek doğrul.'],t:'Sırt hep düz; hareket belden değil kalçadan.'},
+ cr:{n:'Crunch',g:'Karın',art:'cr',h:['Sırtüstü, dizler bükülü, eller şakakta.','Kürek kemiklerini yerden kaldır, karnını sık.','Yavaşça in, başı yere bırakma.'],t:'Boynunu çekme; çene ile göğüs arasında bir yumruk boşluk kalsın.'},
+ rc:{n:'Reverse Crunch',g:'Karın',art:'rc',h:['Sırtüstü, dizler 90° bükülü havada.','Kalçanı yerden kaldırarak dizleri göğsüne çek.','Kontrollü indir.'],t:'Bacakları savurma; hareket alt karından gelsin.'},
+ lg:{n:'Leg Raise',g:'Karın',art:'lg',h:['Sırtüstü, bacaklar düz, eller kalçanın yanında.','Bacakları dik olana kadar kaldır.','Yere değdirmeden yavaşça indir.'],t:'Bel boşluğu açılıyorsa dizleri hafif bük.'},
+ pl:{n:'Plank',g:'Karın',art:'pl',h:['Dirsekler omuz altında, ayak uçlarında dur.','Baş, sırt ve topuk tek çizgi olsun.','Karın ve kalçayı sıkarak süreyi tamamla.'],t:'Kalça düşerse seti bitir; kısa ama düzgün tut.'},
+ rt:{n:'Russian Twist',g:'Karın',art:'rt',h:['Otur, gövdeyi 45° geriye yatır, dizler bükülü.','Elleri ya da ağırlığı bir yana, sonra diğer yana götür.','Her iki yön bir tekrar sayılır.'],t:'Omuzlarla birlikte dön, sadece kolları sallama.'},
+ mc:{n:'Mountain Climber',g:'Karın',art:'mc',h:['Şınav pozisyonunda, eller omuz altında.','Dizleri sırayla hızlıca göğse çek.','Kalçayı yukarı kaldırmadan tempoyu koru.'],t:'Nabzı hızla yükseltir; yağ yakımı için ideal.'},
+ jj:{n:'Jumping Jack',g:'Kardiyo',art:'jj',h:['Ayaklar bitişik, kollar yanda.','Zıplayarak bacakları aç, kolları başın üstünde birleştir.','Zıplayarak başlangıca dön.'],t:'Dizlerde ağrı varsa zıplamadan yana adım at.'},
+ run:{n:'Koşu Bandı',g:'Kardiyo',art:'run',h:['3-5 dakika yürüyerek başla.','Hedef tempoya çık; konuşabilecek ama zorlanacak hızda ol.','Son 2 dakikada hızı düşürerek bitir.'],t:'Tutamaklara asılma, bakış ileride.'},
+ hiit:{n:'Koşu Bandı HIIT',g:'Kardiyo',art:'run',h:['1 dakika hızlı koşu (10 üzerinden 8-9 efor).','1 dakika tempolu yürüyüş.','Belirtilen süre boyunca tekrarla.'],t:'En çok yağ yakan bölüm. Hızlı kısımlarda gerçekten zorlan.'},
+ walk:{n:'Eğimli Yürüyüş',g:'Kardiyo',art:'walk',h:['Eğimi %8-10, hızı 5-6 km/sa ayarla.','Tutamak tutmadan, uzun adımlarla yürü.','Nabız yükselince tempoyu koru.'],t:'Eklemleri yormadan çok kalori yakar.'},
+ rowm:{n:'Kürek Makinesi',g:'Kardiyo',art:'rowm',h:['Önce bacaklarla it, sonra gövdeyi geriye al, en son kolları çek.','Dönüşte sıra tersine: kollar, gövde, bacaklar.','Sırt düz, tempo dengeli.'],t:'Gücün çoğu bacaklardan gelmeli.'},
+ bike:{n:'Dikey Bisiklet',g:'Kardiyo',art:'bike',h:['Sele kalça hizasında; pedal aşağıdayken diz hafif bükülü.','Dirençli ve dengeli tempoda çevir.','Sırtı kamburlaştırma.'],t:'Isınma ve soğuma için uygun.'},
+ swim:{n:'Serbest Yüzme',g:'Havuz',art:'swim',h:['5 dakika rahat tempoda ısın.','2 boy hızlı, 1 boy yavaş yüz; boy aralarında 20-30 sn dinlen.','Son 3 dakika yavaş yüzerek soğu.'],t:'Tüm vücudu çalıştırır, eklemleri yormaz. Antrenman sonrası toparlanmayı hızlandırır.'},
+ aqua:{n:'Su İçinde Koşu',g:'Havuz',art:'aqua',h:['Göğüs hizasındaki suda dur.','Dizleri yukarı çekerek yerinde ya da ileri koş.','45 sn hızlı, 15 sn dinlenme şeklinde tekrarla.'],t:'Suyun direnci kalori yakımını artırır, dizlere yük bindirmez.'},
+ sauna:{n:'Sauna',g:'Toparlanma',art:'sauna',keep:1,h:['Antrenman ve duştan sonra gir; ağırlık çalışmasından önce girme.','8-12 dakika kal, çık ve ılık-serin duş al.','İstersen bir tur daha yap. Sonrasında en az 500 ml su iç.'],t:'Kasları gevşetir, uykuyu iyileştirir. Tartıda görünen düşüş su kaybıdır, yağ değildir. Baş dönmesi olursa hemen çık.'},
+ str:{n:'Esneme',g:'Toparlanma',art:'str',keep:1,h:['Çalıştırdığın her kas grubunu 20-30 saniye esnet.','Yaylanma, sabit tut ve nefes ver.','Arka bacak, kalça, göğüs ve omuzları atlama.'],t:'Ertesi günkü kas ağrısını azaltır.'},
+ bench:{n:'Bench Press',g:'Göğüs',art:'bp',h:['Sehpaya yat, barı omuzdan biraz geniş tut, ayaklar yerde.','Barı göğsünün ortasına kontrollü indir.','Nefes vererek yukarı it.'],t:'Ağır çalışırken yanında biri olsun; kalça sehpadan kalkmasın.'},
+ incp:{n:'Incline Dumbbell Press',g:'Göğüs',art:'cp',h:['Sehpayı 30-45° eğime ayarla, dambıllar göğüs hizasında.','Yukarı it, tepe noktada dambılları çarpıştırma.','Yavaşça indir.'],t:'Üst göğsü çalıştırır; eğimi fazla dikleştirirsen yük omuza kayar.'},
+ dfly:{n:'Dumbbell Fly',g:'Göğüs',art:'bp',h:['Sehpada sırtüstü, dambıllar göğsün üstünde, dirsekler hafif bükülü.','Kolları yanlara açarak göğüs gerilene kadar indir.','Aynı yay üzerinden kapat.'],t:'Hafif ağırlık seç; omuz hizasının altına inme.'},
+ cross:{n:'Cable Crossover',g:'Göğüs',art:'cx',h:['İki kablonun ortasında dur, bir adım öne çık.','Kolları önde, kasık hizasında birleştir.','Göğüs gerilene kadar yavaşça aç.'],t:'Gövde hafif öne eğik, dirsek açısı sabit.'},
+ dip:{n:'Dips (destekli)',g:'Göğüs',art:'dip',h:['Paralel barda kollar düz başla.','Dirsekler 90° olana kadar in.','Yukarı it.'],t:'Öne eğilirsen göğüs, dik kalırsan arka kol çalışır. Destek makinesiyle başla.'},
+ pullup:{n:'Barfiks (destekli)',g:'Sırt',art:'pull',h:['Barı omuzdan geniş tut, kollar tam uzasın.','Çenen barı geçene kadar kendini çek.','Kontrollü in.'],t:'Destekli makine ya da lastikle başla; sallanma.'},
+ bor:{n:'Barbell Row',g:'Sırt',art:'bor',h:['Dizler hafif bükülü, gövde öne eğik, sırt düz.','Barı göbeğine çek, kürek kemiklerini sık.','Kolları uzatarak indir.'],t:'Sırtı yuvarlama; bel ağrısı olursa göğüs destekli makineye geç.'},
+ dbrow:{n:'Tek Kol Dumbbell Row',g:'Sırt',art:'bor',h:['Bir el ve diz sehpada, sırt yere paralel.','Dambılı kalçana doğru çek.','Kolu tam uzatarak indir, sonra taraf değiştir.'],t:'Gövdeyi döndürme; dirsek gövdeye yakın kalsın.'},
+ tbar:{n:'T-Bar Row',g:'Sırt',art:'bor',h:['Barın üzerinde dur, gövdeyi öne eğ.','Tutamağı göğsüne çek.','Kontrollü indir.'],t:'Sırt düz, dizler hafif bükülü.'},
+ dead:{n:'Deadlift',g:'Sırt',art:'rdl',h:['Bar ayak ortasının üstünde, sırt düz, göğüs yukarıda.','Bacaklarla yeri iterek barı vücuda yakın kaldır.','Kalçayı geriye vererek indir.'],t:'Tekniği hocaya kontrol ettir; sırt asla yuvarlanmasın.'},
+ dsp:{n:'Dumbbell Shoulder Press',g:'Omuz',art:'sp',h:['Otur, dambıllar kulak hizasında.','Yukarı it, kollar tam kilitlenmesin.','Kulak hizasına indir.'],t:'Beli sehpadan ayırma.'},
+ frn:{n:'Front Raise',g:'Omuz',art:'fr',h:['Dambıllar uyluğun önünde.','Kolu düz tutarak omuz hizasına kaldır.','Yavaşça indir.'],t:'Gövdeyi geriye atarak savurma.'},
+ rfly:{n:'Reverse Fly (arka omuz)',g:'Omuz',art:'rf',h:['Pec makinesine yüzün arkalığa dönük otur.','Kolları geriye doğru aç, kürek kemiklerini sık.','Kontrollü kapat.'],t:'Duruşu düzeltir; hafif ağırlık, yüksek tekrar.'},
+ facep:{n:'Face Pull',g:'Omuz',art:'fp',h:['Halat ucunu yüz hizasına ayarla.','Halatı yüzüne çek, dirsekler yüksekte ve dışarıda.','Kolları uzat.'],t:'Arka omuz ve üst sırt için en güvenli hareketlerden.'},
+ ham:{n:'Hammer Curl',g:'Kol',art:'bc',h:['Avuçlar birbirine baksın.','Dambılları omuza kıvır.','Yavaşça indir.'],t:'Ön kolu da çalıştırır.'},
+ bbc:{n:'Barbell Curl',g:'Kol',art:'bc',h:['Barı omuz genişliğinde, avuçlar yukarı tut.','Dirsekler sabit, barı göğse kıvır.','Tam uzatarak indir.'],t:'Belden sallanma.'},
+ ohe:{n:'Overhead Triceps Extension',g:'Kol',art:'oh',h:['Dambılı iki elle başının üstünde tut.','Dirsekleri bükerek ensene indir.','Kolları düzleştir.'],t:'Dirsekler kulaklara yakın, dışa açılmasın.'},
+ bsq:{n:'Barbell Squat',g:'Bacak',art:'sq',h:['Bar üst sırtta, ayaklar omuz genişliğinde.','Kalçayı geriye vererek uyluklar paralel olana kadar çök.','Topuklardan iterek kalk.'],t:'Smith makinesinde de yapılabilir; dizler içe kaçmasın.'},
+ hack:{n:'Hack Squat',g:'Bacak',art:'lp',h:['Sırtını pede yasla, ayaklar platformda.','Dizler 90° olana kadar in.','Topuklardan it.'],t:'Dizleri tepe noktada kilitleme.'},
+ bulg:{n:'Bulgarian Split Squat',g:'Bacak',art:'lu',h:['Arka ayağını sehpaya koy.','Ön diz 90° olana kadar in.','Ön topuktan iterek kalk.'],t:'Kalça ve ön bacak için çok etkili; dengeni bulana kadar ağırlıksız yap.'},
+ step:{n:'Step-Up',g:'Bacak',art:'lu',h:['Sehpanın önünde dur.','Bir ayakla sehpaya çık, diğerini yanına getir.','Kontrollü in, bacak değiştir.'],t:'Üstteki bacakla it, alttakiyle zıplama.'},
+ calf:{n:'Calf Raise',g:'Bacak',art:'calf',h:['Ayak uçları basamakta, topuklar boşta.','Parmak ucuna yüksel, 1 saniye sık.','Topukları basamağın altına indir.'],t:'Tam hareket açıklığı kullan.'},
+ kick:{n:'Cable Kickback',g:'Kalça',art:'kick',h:['Bilekliği tak, makineye tutun, gövde hafif öne eğik.','Bacağı geriye doğru it, kalçayı sık.','Yavaşça geri getir.'],t:'Beli bükme; hareket kalçadan gelsin.'},
+ kb:{n:'Kettlebell Swing',g:'Kalça',art:'rdl',h:['Kettlebell bacak arasında, kalça geride.','Kalçayı sertçe öne iterek ağırlığı göğüs hizasına savur.','Bacak arasına geri bırak.'],t:'Kollarla kaldırma; gücü kalça verir.'},
+ splank:{n:'Yan Plank',g:'Karın',art:'pl',h:['Yan yat, dirsek omuz altında.','Kalçayı kaldır, vücut tek çizgi olsun.','Süre bitince taraf değiştir.'],t:'Yan karın ve bel çevresi için.'},
+ bcr:{n:'Bisiklet Crunch',g:'Karın',art:'rc',h:['Sırtüstü, eller şakakta, bacaklar havada.','Sağ dirseği sol dize, sol dirseği sağ dize götür.','Pedal çevirir gibi devam et.'],t:'Yavaş ve kontrollü yap.'},
+ ell:{n:'Eliptik Bisiklet',g:'Kardiyo',art:'walk',h:['Dik dur, tutamakları kavra.','Dengeli tempoda ileri doğru çevir.','Direnci nabzın yükselecek kadar artır.'],t:'Dizleri koşudan daha az yorar.'},
+ stair:{n:'Merdiven Makinesi',g:'Kardiyo',art:'walk',h:['Dik dur, tutamaklara yaslanma.','Tam adımlarla çık.','Tempoyu sabit tut.'],t:'Kalça ve bacak yakar; kalori harcaması yüksektir.'},
+ rope:{n:'İp Atlama',g:'Kardiyo',art:'jj',h:['Dirsekler gövdeye yakın, ipi bilekle çevir.','Parmak uçlarında alçak sıçra.','30-60 sn atla, kısa dinlen.'],t:'Dizler hafif bükülü kalsın.'},
+ burp:{n:'Burpee',g:'Kardiyo',art:'pu',h:['Çök, elleri yere koy, ayakları geriye at.','Şınav pozisyonundan ayakları öne çek.','Zıplayarak kalk.'],t:'Kısa sürede en çok kalori yakan hareketlerden.'},
+ kickb:{n:'Tahta ile Ayak Vuruşu',g:'Havuz',art:'swim',h:['Yüzme tahtasını önde tut.','Bacakları kalçadan, küçük ve hızlı vuruşlarla çırp.','1 boy hızlı, 1 boy yavaş.'],t:'Bacak ve kalçayı eklem yükü olmadan çalıştırır.'},
+ backs:{n:'Sırtüstü Yüzme',g:'Havuz',art:'swim',h:['Sırtüstü uzan, kalça su yüzeyinde.','Kolları sırayla geriye at.','Bacak vuruşunu sürekli tut.'],t:'Masa başı çalışanlarda sırt ve omuzları rahatlatır.'},
+ fpu:{n:'Şınav',g:'Kalistenik',art:'fpu',h:['Eller omuz genişliğinden biraz açık, vücut baştan topuğa düz.','Göğsün yere yaklaşana kadar in, dirsekler 45° açıda.','Yeri iterek kalk.'],t:'Tam şınav çıkmıyorsa dizde şınavla başla; kalçanı düşürme.'},
+ dpu:{n:'Elmas Şınav',g:'Kalistenik',art:'fpu',h:['Ellerini göğsünün altında, baş ve işaret parmakları birbirine değecek şekilde koy.','Dirsekler gövdeye yakın in.','Yeri iterek kalk.'],t:'Arka kolu çok çalıştırır; bileklerin ağrırsa elleri biraz aç.'},
+ pike:{n:'Pike Şınav',g:'Kalistenik',art:'pike',h:['Kalçanı yukarı kaldır, vücudun ters V şeklinde olsun.','Dirsekleri bükerek başını ellerinin arasına indir.','İterek başlangıca dön.'],t:'Omuzları çalıştırır; amuda şınavının ilk basamağıdır.'},
+ irow:{n:'Avustralya Barfiksi',g:'Kalistenik',art:'irow',h:['Bel hizasındaki barın altına gir, vücudun düz, topuklar yerde.','Göğsünü bara çek, kürek kemiklerini sık.','Kolların uzayana kadar kontrollü in.'],t:'Barfikse hazırlığın en iyi yolu; ayakları ileri aldıkça zorlaşır.'},
+ chin:{n:'Chin-Up (ters tutuş)',g:'Kalistenik',art:'pull',h:['Barı avuçların sana bakacak şekilde, omuz genişliğinde tut.','Çenen barı geçene kadar kendini çek.','Kolların tam uzayana kadar in.'],t:'Ön kol ve sırtı çalıştırır; normal barfiksten biraz daha kolaydır.'},
+ bdip:{n:'Sehpa Dips',g:'Kalistenik',art:'dip',h:['Ellerini arkandaki sehpanın kenarına koy, bacaklar önde.','Dirsekler 90° olana kadar kalçanı indir.','Kollarını düzleştirerek kalk.'],t:'Omuzların öne düşmesin; dizleri bükersen kolaylaşır.'},
+ bsq:{n:'Vücut Ağırlığıyla Squat',g:'Kalistenik',art:'bsq',h:['Ayaklar omuz genişliğinde, kollar önde.','Kalçayı geriye vererek uyluklar yere paralel olana kadar çök.','Topuklardan iterek kalk.'],t:'Göğüs dik, dizler ayak ucu yönünde.'},
+ jsq:{n:'Sıçramalı Squat',g:'Kalistenik',art:'bsq',h:['Squat pozisyonuna çök.','Patlayıcı şekilde yukarı sıçra.','Yumuşak in ve hemen bir sonraki tekrara geç.'],t:'Dizlerde ağrı varsa sıçramadan yap.'},
+ wall:{n:'Duvar Oturuşu',g:'Kalistenik',art:'wall',h:['Sırtını duvara yasla.','Dizler 90° olana kadar kay ve pozisyonu tut.','Süre bitince duvardan destek alarak kalk.'],t:'Dizler ayak bileğinin üstünde kalsın, elleri uyluğa dayama.'},
+ hkr:{n:'Asılı Diz Çekme',g:'Kalistenik',art:'hkr',h:['Bara asıl, omuzlarını aktif tut.','Dizlerini göğsüne doğru çek.','Sallanmadan yavaşça indir.'],t:'Kolaylaşınca bacakları düz kaldır.'},
+ hol:{n:'Hollow Hold',g:'Kalistenik',art:'hol',h:['Sırtüstü yat, belini yere bastır.','Omuzlarını ve bacaklarını yerden biraz kaldır, kollar başının üstünde.','Belin yerden ayrılmadan süreyi tamamla.'],t:'Belin kalkıyorsa dizlerini bük ya da bacakları yükselt.'},
+ sup:{n:'Superman',g:'Kalistenik',art:'sup',h:['Yüzüstü yat, kollar ileride.','Kollarını, göğsünü ve bacaklarını aynı anda yerden kaldır.','1-2 saniye tut, yavaşça indir.'],t:'Boynunu geriye kırma; bakışın yerde olsun.'},
+ hs:{n:'Duvarda Amuda Kalkış',g:'Kalistenik',art:'hs',h:['Ellerini duvarın 15-20 cm önüne koy.','Bacaklarını duvara doğru at ve topuklarını yasla.','Kollar kilitli, karın sıkı; süreyi tamamla.'],t:'Önce pike şınavda rahatla. Yüksek tansiyon ya da göz tansiyonun varsa yapma.'},
+ lsit:{n:'L-Sit',g:'Kalistenik',art:'lsit',h:['Paralel barlara ya da iki sehpaya ellerini koy.','Kollarını kilitle, vücudunu kaldır.','Bacaklarını öne doğru düz uzat ve tut.'],t:'Zor geliyorsa dizlerini çekerek başla.'},
+ yuru:{n:'Açık Hava Yürüyüşü',g:'Toparlanma',art:'walk',keep:1,h:['Rahat ayakkabıyla tempolu yürü.','Günü 8-10 bin adımla tamamla.','Nabız hafif yükselsin, zorlanma olmasın.'],t:'Dinlenme gününde yağ yakımını sürdürür.'}
+};
+const CARE={
+ 'Göğüs':['Omuzlarını öne yuvarlama; kürek kemiklerini geriye ve aşağıya çek.','Dirsekleri tam kilitleme, bilekleri düz tut.','Ağırlığı sektirme; iniş kontrollü olsun.'],
+ 'Sırt':['Hareketi kollarınla değil, dirseklerini geriye çekerek sırtınla yap.','Belini yuvarlama, göğsünü dik tut.','Savrulmadan çekebildiğin ağırlığı seç.'],
+ 'Omuz':['Omuzlarını kulaklarına doğru kaldırma.','Belini aşırı çukurlaştırma; karnını sık.','Omuzda batma ya da sıkışma hissedersen ağırlığı azalt.'],
+ 'Kol':['Dirseklerin yerinden oynamasın.','Gövdeden hız alma; sallanıyorsan ağırlık fazladır.','Bilekleri bükmeden düz tut.'],
+ 'Bacak':['Dizlerin içe doğru düşmesin; ayak ucuyla aynı yöne baksın.','Topukların yerden kalkmasın.','Dizlerini tepe noktada sertçe kilitleme.'],
+ 'Kalça':['Tepe noktada kalçanı 1-2 saniye sık.','Belini aşırı bükme; hareket kalçadan gelsin.','Karın kaslarını sıkı tutarak belini koru.'],
+ 'Karın':['Boynunu elle çekme; bakışın tavana doğru olsun.','Bel boşluğun açılıyorsa hareket açıklığını küçült.','Hızlı değil, sıkarak ve kontrollü yap.'],
+ 'Kardiyo':['İlk 3-5 dakikayı ısınma, son 3 dakikayı soğuma olarak kullan.','Göğüs ağrısı, baş dönmesi ya da nefes darlığında hemen dur.','Dik dur, tutamaklara asılma.'],
+ 'Havuz':['Havuza girmeden önce duş al, suya yavaş alış.','Kramp girerse kenara tutun ve kası esnet.','Antrenmandan sonra su iç; suda terlediğini fark etmezsin.'],
+ 'Toparlanma':['Zorlamadan, rahat nefesle yap.','Ağrı hissettiğin noktada dur.'],
+ 'Kalistenik':['Tekrar sayısından önce formu oturt; bozuk formla yapılan tekrar sayılmaz.','Zor gelen hareketin kolay sürümüyle başla, 12 temiz tekrara ulaşınca zorlaştır.','Bilek, omuz ve dirseklerini antrenmandan önce 3-5 dakika ısıt.']
+};
+const BREATH=g=>['Kardiyo','Havuz','Toparlanma'].indexOf(g)>=0?'Nefesini tutma; düzenli ve derin nefes al. Konuşamayacak kadar zorlanıyorsan tempoyu düşür.':'Nefes: zorlandığın kısımda (iterken, çekerken, kalkarken) nefes ver, dönüşte nefes al. Tempo: 1 saniyede kaldır, 2-3 saniyede indir. Yanma normaldir; keskin ağrıda hareketi bırak.';
+const GROUPS=['Tümü','Göğüs','Sırt','Omuz','Kol','Bacak','Kalça','Karın','Kalistenik','Kardiyo','Havuz','Toparlanma'];
+
+/* ---------- önerilen program ---------- */
+const S=(x,s,r,rest)=>({x,s,r,rest:rest||60}),C=(x,m,n)=>({x,m,n});
+const TPL={
+ A:{t:'Üst vücut kuvvet',it:[C('rowm',8,'Isınma, orta tempo'),S('cp',4,'10-12',75),S('lat',4,'10-12',75),S('sp',3,'10-12'),S('row',3,'12'),S('pec',3,'12-15',45),S('lr',3,'15',45),S('tp',3,'12',45),S('bc',3,'12',45),S('pl',3,'40 sn',30)],pool:[C('swim',20,'2 boy hızlı, 1 boy yavaş'),C('sauna',10,'Duştan sonra tek tur')],land:[C('rowm',12,'30 sn sert + 60 sn hafif × 8'),C('str',5,'Göğüs, sırt, omuz')]},
+ B:{t:'Alt vücut kuvvet + HIIT',it:[C('bike',8,'Isınma'),S('lp',4,'12',75),S('sq',4,'12',75),S('rdl',3,'12'),S('lc',3,'12'),S('le',3,'15',45),S('lu',3,'10 / bacak'),S('add',3,'15',45),S('ht',3,'15',45)],pool:[C('hiit',10,'1 dk hızlı + 1 dk yürüyüş × 5'),C('swim',15,'Rahat tempo'),C('sauna',10,'Duştan sonra tek tur')],land:[C('hiit',16,'1 dk hızlı + 1 dk yürüyüş × 8'),C('str',5,'Bacak ve kalça')]},
+ C:{t:'Tüm vücut yağ yakım devresi',note:'Devre: 7 hareketi art arda yap, aralarda 20 sn. Tur bitince 90 sn dinlen. 4 tur.',it:[C('run',8,'Isınma koşusu'),S('sq',4,'15',20),S('pu',4,'12',20),S('row',4,'15',20),S('lu',4,'12 / bacak',20),S('sp',4,'12',20),S('mc',4,'30 sn',20),S('jj',4,'40 sn',90),S('cr',3,'15',30)],pool:[C('aqua',10,'45 sn hızlı, 15 sn dinlen'),C('swim',12,'Rahat tempo'),C('sauna',10,'Duştan sonra tek tur')],land:[C('walk',15,'Eğim %8-10, hız 5,5 km/sa'),C('str',5,'Tüm vücut')]},
+ D:{t:'Üst vücut hacim',it:[C('walk',10,'Isınma, eğim %6'),S('lat',4,'12',60),S('cp',4,'12',60),S('row',4,'12',60),S('pu',3,'maks.',60),S('lr',4,'15',45),S('sp',3,'12'),S('bc',3,'12',45),S('tp',3,'15',45),S('hy',3,'12',45)],pool:[C('swim',20,'2 boy hızlı, 1 boy yavaş'),C('sauna',10,'Duştan sonra tek tur')],land:[C('rowm',12,'30 sn sert + 60 sn hafif × 8'),C('str',5,'Göğüs, sırt, omuz')]},
+ E:{t:'Alt vücut + karın',it:[C('bike',8,'Isınma'),S('lp',4,'15',60),S('ht',4,'12',60),S('lc',4,'12',60),S('abd',3,'15',45),S('add',3,'15',45),S('le',3,'15',45),S('rc',3,'15',30),S('lg',3,'12',30),S('rt',3,'20',30),S('pl',3,'45 sn',30)],pool:[C('swim',20,'Rahat tempo'),C('sauna',10,'Duştan sonra tek tur')],land:[C('walk',20,'Eğim %8-10, hız 5,5 km/sa'),C('str',5,'Bacak ve kalça')]},
+ F:{t:'Karın + uzun kardiyo',it:[C('bike',10,'Hafif ısınma'),S('cr',3,'20',30),S('pl',3,'45 sn',30),S('hy',3,'12',45),S('rt',3,'20',30)],pool:[C('swim',35,'5 dk ısınma, 10 × 2 boy tempolu, 5 dk soğuma'),C('str',10,'Tüm vücut'),C('sauna',18,'2 tur × 8-10 dk, arada serin duş')],land:[C('walk',30,'Eğim %8-10, hız 5,5 km/sa'),C('rowm',10,'Dengeli tempo'),C('str',10,'Tüm vücut')]}
+};
+Object.assign(TPL,{
+ WB:{t:'Alt vücut + kalça',it:[C('bike',8,'Isınma'),S('ht',4,'12',75),S('lp',4,'12-15',75),S('rdl',3,'12'),S('bulg',3,'10 / bacak'),S('lc',3,'12'),S('abd',3,'15',45),S('kick',3,'15 / bacak',45),S('calf',3,'15',30)],pool:[C('hiit',10,'1 dk hızlı + 1 dk yürüyüş × 5'),C('swim',15,'Rahat tempo'),C('sauna',10,'Duştan sonra tek tur')],land:[C('hiit',16,'1 dk hızlı + 1 dk yürüyüş × 8'),C('str',5,'Bacak ve kalça')]},
+ WA:{t:'Üst vücut + duruş',it:[C('rowm',8,'Isınma, orta tempo'),S('lat',4,'12',60),S('row',3,'12'),S('cp',3,'12'),S('sp',3,'12'),S('lr',3,'15',45),S('rfly',3,'15',45),S('tp',3,'15',45),S('bc',3,'12',45),S('pl',3,'40 sn',30)],pool:[C('swim',20,'2 boy hızlı, 1 boy yavaş'),C('sauna',10,'Duştan sonra tek tur')],land:[C('rowm',12,'30 sn sert + 60 sn hafif × 8'),C('str',5,'Göğüs, sırt, omuz')]},
+ WE:{t:'Kalça + karın',it:[C('walk',10,'Isınma, eğim %6'),S('sq',4,'12',75),S('ht',4,'15',60),S('lu',3,'12 / bacak'),S('add',3,'15',45),S('abd',3,'20',45),S('le',3,'15',45),S('rc',3,'15',30),S('lg',3,'12',30),S('rt',3,'20',30),S('pl',3,'45 sn',30)],pool:[C('swim',20,'Rahat tempo'),C('sauna',10,'Duştan sonra tek tur')],land:[C('walk',20,'Eğim %8-10, hız 5,5 km/sa'),C('str',5,'Bacak ve kalça')]},
+ WD:{t:'Üst vücut + bel çevresi',it:[C('ell',10,'Isınma'),S('lat',3,'15',45),S('pec',3,'15',45),S('pu',3,'maks.',60),S('row',3,'15',45),S('lr',3,'15',45),S('facep',3,'15',45),S('ohe',3,'12',45),S('hy',3,'12',45),S('splank',3,'30 sn',30),S('bcr',3,'20',30)],pool:[C('swim',20,'2 boy hızlı, 1 boy yavaş'),C('sauna',10,'Duştan sonra tek tur')],land:[C('rowm',12,'30 sn sert + 60 sn hafif × 8'),C('str',5,'Göğüs, sırt, omuz')]}
+});
+Object.assign(TPL,{
+ WB:{t:'Alt vücut + kalça + HIIT',it:[C('bike',8,'Isınma'),S('ht',4,'12',75),S('lp',4,'12-15',75),S('rdl',3,'12'),S('bulg',3,'10 / bacak'),S('lc',3,'12'),S('abd',3,'15',45),S('kick',3,'15 / bacak',45),S('calf',3,'15',30)],pool:[C('hiit',12,'1 dk hızlı + 1 dk yürüyüş × 6'),C('swim',20,'2 boy hızlı, 1 boy yavaş'),C('sauna',10,'Duştan sonra tek tur')],land:[C('hiit',20,'1 dk hızlı + 1 dk yürüyüş × 10'),C('str',5,'Bacak ve kalça')]},
+ WA:{t:'Üst vücut + duruş + kürek',it:[C('rowm',8,'Isınma, orta tempo'),S('lat',4,'12',60),S('row',3,'12'),S('cp',3,'12'),S('sp',3,'12'),S('lr',3,'15',45),S('rfly',3,'15',45),S('tp',3,'15',45),S('bc',3,'12',45),S('pl',3,'40 sn',30)],pool:[C('swim',25,'2 boy hızlı, 1 boy yavaş'),C('sauna',10,'Duştan sonra tek tur')],land:[C('rowm',15,'30 sn sert + 60 sn hafif × 10'),C('walk',15,'Eğim %8-10, hız 5,5 km/sa'),C('str',5,'Göğüs, sırt, omuz')]},
+ WE:{t:'Kalça + karın + eğimli yürüyüş',it:[C('walk',10,'Isınma, eğim %6'),S('sq',4,'12',75),S('ht',4,'15',60),S('lu',3,'12 / bacak'),S('add',3,'15',45),S('abd',3,'20',45),S('le',3,'15',45),S('rc',3,'15',30),S('lg',3,'12',30),S('rt',3,'20',30),S('pl',3,'45 sn',30)],pool:[C('swim',25,'Rahat ama durmadan'),C('sauna',10,'Duştan sonra tek tur')],land:[C('walk',30,'Eğim %8-10, hız 5,5 km/sa'),C('str',5,'Bacak ve kalça')]},
+ WD:{t:'Üst vücut + bel çevresi + interval',it:[C('ell',10,'Isınma'),S('lat',3,'15',45),S('pec',3,'15',45),S('pu',3,'maks.',60),S('row',3,'15',45),S('lr',3,'15',45),S('facep',3,'15',45),S('ohe',3,'12',45),S('hy',3,'12',45),S('splank',3,'30 sn',30),S('bcr',3,'20',30)],pool:[C('swim',25,'2 boy hızlı, 1 boy yavaş'),C('sauna',10,'Duştan sonra tek tur')],land:[C('rowm',15,'30 sn sert + 60 sn hafif × 10'),C('ell',15,'Orta-yüksek direnç'),C('str',5,'Göğüs, sırt, omuz')]},
+ WF:{t:'Uzun kardiyo + karın',it:[C('bike',10,'Hafif ısınma'),S('cr',3,'20',30),S('pl',3,'45 sn',30),S('hy',3,'12',45),S('rt',3,'20',30)],pool:[C('swim',40,'5 dk ısınma, 12 × 2 boy tempolu, 5 dk soğuma'),C('str',10,'Tüm vücut'),C('sauna',18,'2 tur × 8-10 dk, arada serin duş')],land:[C('walk',30,'Eğim %8-10, hız 5,5 km/sa'),C('ell',15,'Orta direnç, sabit tempo'),C('rowm',10,'Dengeli tempo'),C('str',10,'Tüm vücut')]}
+});
+const WEEKNOTE=['','1. tur: uyum. Tekniği oturt; son 2 tekrarın zor geçtiği ağırlığı seç.','2. tur: her sette 1-2 tekrar ekle ya da ağırlığı bir kademe artır.','3. tur: ana hareketlerde 1 set fazla. Kardiyo aralıklarında hızı artır.','4. tur: zirve. Dinlenmeler 15 sn kısa, ağırlıklar en yüksek seviyede.'];
+const cycle=p=>{const drop=p.days>=6?[]:p.days==5?[4]:p.days==4?[4,3]:[4,3,5];return (p.sex==='e'?['A','B','C','D','E','F']:['WB','WA','C','WE','WD','WF']).filter((k,i)=>drop.indexOf(i)<0)};
+function plan(p,week){
+  const pd=POOL[p.sex].indexOf(dow())>=0,ag=p.age>=60?2:p.age>=45?1:0;
+  return cycle(p).map((k,i)=>{
+    const t=TPL[k];let n=0;
+    const it=t.it.concat(pd?t.pool:t.land).map(o=>{o=Object.assign({},o);
+      if(ag){if(o.x==='hiit'){o.x='walk';o.n='Eğim %6-8; 2 dk tempolu + 2 dk rahat'}else if(o.x==='run'){o.x='walk';o.n='Isınma, tempolu yürüyüş'}else if(o.x==='jj'){o.x='step';o.r='12 / bacak'}else if(o.x==='mc'){o.x='pl';o.r='30 sn'}}
+      if(o.s){n++;if(ag){if(k!=='C')o.rest+=15*ag;if(ag>1)o.s=Math.max(2,o.s-1)}
+        if(p.level==='b')o.s=Math.max(2,o.s-1);
+        if(p.level==='a'&&n<=4)o.s++;
+        if(week>=3&&n<=3&&k!=='C')o.s=Math.min(5,o.s+1);
+        if(week===4)o.rest=Math.max(20,o.rest-15);
+        if(['kas','rek','kes'].indexOf(G(p))>=0&&k!=='C'&&/^[0-9]/.test(o.r)&&o.r.indexOf('sn')<0){o.r=o.r.indexOf('/')>0?'8 / bacak':'8-10';o.rest=Math.max(o.rest,90)}
+      }else if(!EX[o.x].keep){let f=1;if(p.level==='b')f*=.8;if(G(p)==='kas')f*=.5;if(G(p)==='form')f*=.8;if(G(p)==='rek')f*=.75;o.m=Math.max(5,Math.round(o.m*f))}
+      return o});
+    return {k,i,title:t.t+(pd?' + havuz':''),note:t.note,pool:pd,sauna:pd,it};
+  });
+}
+function dur(items){let s=0;items.forEach(o=>{s+=o.m?o.m*60:o.s*(45+(o.rest||60))});return Math.round(s/60)}
+
+/* ---------- koşu programı: 3 km 15 dakika ---------- */
+const RW=(n,r,w,note)=>{const a=[['Isınma yürüyüşü',300,'Rahat tempo']];for(let i=0;i<n;i++){a.push(['Koş',r,note]);if(w&&i<n-1)a.push(['Yürü',w,'Nefesini topla'])}a.push(['Soğuma yürüyüşü',300,'Yavaşla, sonra esne']);return a};
+const RE='Konuşabileceğin rahat tempo (bantta 7-8,5 km/sa)',RT='Hedef tempo 5:00 /km (bantta 12 km/sa)',RH='Hızlı ama kontrollü (bantta 10,5-12 km/sa)';
+const RUNP=[
+ ['Koş-yürü 1',RW(6,60,120,RE)],['Koş-yürü 1',RW(6,60,120,RE)],['Koş-yürü 1',RW(7,60,90,RE)],
+ ['Koş-yürü 2',RW(6,120,120,RE)],['Koş-yürü 2',RW(6,120,120,RE)],['Koş-yürü 2',RW(6,120,90,RE)],
+ ['Koş-yürü 3',RW(5,180,90,RE)],['Koş-yürü 3',RW(5,180,90,RE)],['Koş-yürü 3',RW(4,240,90,RE)],
+ ['Koş-yürü 4',RW(4,300,90,RE)],['Koş-yürü 4',RW(3,420,120,RE)],['Koş-yürü 4',RW(3,480,120,RE)],
+ ['Uzun bloklar',RW(2,600,120,RE)],['Uzun bloklar',RW(2,720,120,RE)],['İlk kesintisiz 20 dakika',RW(1,1200,0,RE)],
+ ['Rahat koşu 25 dk',RW(1,1500,0,RE)],['Hız aralıkları',RW(6,120,120,RH)],['3 km kesintisiz',RW(1,1260,0,'3 km tamamla, süreni not et')],
+ ['Rahat koşu 28 dk',RW(1,1680,0,RE)],['Hız aralıkları',RW(8,120,105,RH)],['Tempo 2 × 8 dk',RW(2,480,180,RH)],
+ ['Rahat koşu 30 dk',RW(1,1800,0,RE)],['Hedef tempo 5 × 3 dk',RW(5,180,120,RT)],['3 km zaman denemesi',RW(1,1080,0,'Dengeli başla, son 1 km hızlan')],
+ ['Rahat koşu 30 dk',RW(1,1800,0,RE)],['Hedef tempo 4 × 4 dk',RW(4,240,120,RT)],['Tempo 10 dk',RW(1,600,0,RT)],
+ ['Rahat koşu 32 dk',RW(1,1920,0,RE)],['Hedef tempo 3 × 5 dk',RW(3,300,120,RT)],['Tempo 12 dk',RW(1,720,0,RT)],
+ ['Rahat koşu 30 dk',RW(1,1800,0,RE)],['Hedef tempo 3 × 5 dk',RW(3,300,90,RT)],['3 km zaman denemesi',RW(1,960,0,'Hedef 16 dakikanın altı')],
+ ['Rahat koşu 25 dk',RW(1,1500,0,RE)],['Kısa hız',RW(4,120,120,RT)],['Hedef: 3 km 15 dakika',RW(1,900,0,RT)]
+];
+const runMin=s=>Math.round(s.reduce((a,x)=>a+x[1],0)/60);
+const fmn=x=>(x/60).toFixed(x%60?1:0).replace('.',',')+' dk';
+const segTxt=s=>{const rn=s.filter(x=>x[0]==='Koş'),w=s.find(x=>x[0]==='Yürü');return '<li>5 dk ısınma yürüyüşü</li><li>'+(rn.length>1?rn.length+' × ':'')+fmn(rn[0][1])+' koşu'+(w?', aralarda '+fmn(w[1])+' yürüyüş':'')+'</li><li>'+rn[0][2]+'</li><li>5 dk soğuma yürüyüşü</li>'};
+
+/* ---------- kalori ve beslenme ---------- */
+const G=p=>{if(p.goal!=='oto')return p.goal;const b=p.w/(p.h*p.h/1e4),gap=p.w-p.target;if(b<18.5||gap<-1)return 'kas';if(gap>1)return p.sex==='k'?'zay':(b>=27||gap>=8?'kes':'rek');return b<25&&p.sex==='e'?'kas':'form'};
+function calc(p){
+  const bmr=10*p.w+6.25*p.h-5*p.age+(p.sex==='e'?5:-161);
+  const af=p.days<=3?1.35:p.days<=5?1.45:1.55,tdee=bmr*af,floor=p.sex==='e'?1500:1200;
+  let kcal=tdee;
+  if(G(p)==='zay'||G(p)==='kes')kcal=Math.max(floor,tdee-Math.min(tdee*(p.age<18?.1:p.age>=60?.15:p.age>=45?.2:.25),800));
+  if(G(p)==='kas')kcal=tdee+(p.goal==='oto'?(p.w/(p.h*p.h/1e4)<18.5?350:p.w<p.target-1?250:150):250);if(G(p)==='rek')kcal=tdee-Math.min(tdee*.15,500);
+  kcal=Math.round(kcal/10)*10;
+  const hm=p.h/100,bmi=p.w/(hm*hm),refW=Math.min(p.w,27*hm*hm);
+  const prot=Math.round(refW*((G(p)==='form'?1.6:G(p)==='rek'||G(p)==='kes'?2.2:2)+(p.age>=50?.2:0))),fat=Math.round(kcal*.27/9),carb=Math.max(0,Math.round((kcal-prot*4-fat*9)/4));
+  const loss=(tdee-kcal)*7/7700;
+  const cat=bmi<18.5?'Zayıf':bmi<25?'Normal':bmi<30?'Fazla kilolu':'Obezite sınıfı';
+  return {bmr:Math.round(bmr),tdee:Math.round(tdee),kcal,prot,fat,carb,bmi,cat,loss,water:Math.min(4000,Math.round(p.w*35/250)*250),
+    weeks:(loss>0.05&&p.w>p.target)?Math.ceil((p.w-p.target)/loss):0,atFloor:G(p)==='zay'&&kcal===floor};
+}
+// [ad, birim, birim başına kcal, birim başına protein, yuvarlama adımı, sabit porsiyon]
+const F={
+ yum:['Haşlanmış yumurta','adet',75,6.5,1],bp:['Yarım yağlı beyaz peynir','g',2.3,.17,10],lor:['Lor peyniri','g',.9,.13,10],
+ ek:['Tam buğday ekmeği','dilim',65,2.6,1],yul:['Yulaf ezmesi','g',3.7,.13,5],yog:['Yarım yağlı yoğurt','g',.6,.04,25],
+ syog:['Süzme yoğurt','g',.9,.09,25],sut:['Yarım yağlı süt','ml',.47,.033,50],kef:['Kefir','ml',.5,.033,50],
+ zey:['Zeytin','adet',8,0,1],zy:['Zeytinyağı','tatlı kaşığı',45,0,1],cev:['Ceviz içi','adet',26,.6,1],bad:['Çiğ badem','adet',7,.25,2],
+ muz:['Küçük muz','adet',90,1,1,1],elm:['Elma','adet',80,.4,1,1],mey:['Mevsim meyvesi','porsiyon',60,.7,1,1],
+ tav:['Izgara tavuk göğsü','g',1.65,.31,10],hin:['Izgara hindi göğsü','g',1.5,.29,10],kof:['Izgara yağsız köfte','g',2.2,.22,10],
+ som:['Fırında somon','g',2,.22,10],bal:['Izgara levrek ya da çipura','g',1.3,.22,10],ton:['Ton balığı (suda)','g',1.15,.25,10],
+ dana:['Yağsız dana eti (ızgara, haşlama)','g',2,.28,10],bul:['Bulgur pilavı','g',1.1,.03,10],pir:['Esmer pirinç pilavı','g',1.2,.026,10],
+ mak:['Tam buğday makarna','g',1.3,.05,10],pat:['Haşlanmış ya da fırın patates','g',.87,.02,10],bak:['Kuru fasulye ya da nohut yemeği','g',1.2,.07,10],
+ mer:['Mercimek çorbası','kâse',150,9,1,1],seb:['Zeytinyağlı sebze yemeği','porsiyon',140,3,1,1],sal:['Limonlu mevsim salata','büyük kâse',40,2,1,1],
+ cac:['Cacık','kâse',80,5,1,1],ayr:['Ayran','bardak',70,3.4,1,1],dom:['Domates, salatalık, yeşillik','serbest',25,1,1,1],izs:['Izgara ya da buharda sebze','porsiyon',70,3,1,1]
+};
+Object.assign(F,{
+ fst:['Şekersiz fıstık ezmesi','tatlı kaşığı',45,2,1],man:['Mantar, biber, ıspanak','serbest',25,2,1,1],kasar:['Light kaşar peyniri','g',2.7,.27,10],pek:['Hindi füme','dilim',25,4,1],
+ kinoa:['Haşlanmış kinoa','g',1.2,.044,10],karn:['Buharda brokoli ya da karnabahar','porsiyon',55,4,1,1],nohs:['Haşlanmış nohut','g',1.64,.09,10],ymer:['Yeşil mercimek yemeği','g',1.1,.08,10],
+ tavs:['Sebzeli tavuk sote','g',1.4,.2,10],etsote:['Sebzeli et sote','g',1.6,.18,10],ispn:['Yoğurtlu ıspanak yemeği','porsiyon',150,7,1,1],kab:['Kabak, patlıcan ya da bamya yemeği','porsiyon',130,3,1,1],
+ hams:['Fırında hamsi ya da uskumru','g',1.9,.2,10],corb:['Sebze çorbası','kâse',90,3,1,1],ezo:['Ezogelin çorbası','kâse',140,6,1,1],yayla:['Yayla çorbası','kâse',120,5,1,1],tavb:['Fırında derisiz tavuk but','g',1.8,.26,10],
+ hav:['Havuç ve salatalık çubukları','serbest',30,1,1,1],hum:['Humus','yemek kaşığı',35,1.2,1],lebl:['Leblebi','g',3.7,.2,5],kuruk:['Kuru kayısı','adet',17,.2,1],fnd:['Fındık','adet',9,.2,2],
+ prt:['Portakal ya da mandalina','adet',60,1,1,1],grv:['Tam tahıllı galeta','adet',20,.6,1],bitter:['Bitter çikolata (%70 ve üzeri)','kare',55,.8,1,1]
+});
+const BR=[[['yum',2],['bp',40],['ek',1],['zey',5],['dom',1]],[['yul',40],['sut',200],['muz',1],['cev',2]],[['yum',2],['zy',1],['dom',1],['ek',1],['bp',30]],[['syog',200],['yul',30],['mey',1],['bad',10]],[['yum',2],['lor',50],['zy',1],['ek',1],['dom',1]],[['ek',2],['fst',2],['muz',1],['sut',200]],[['yum',2],['man',1],['kasar',30],['ek',1]],[['ek',2],['pek',3],['kasar',30],['dom',1],['zey',4]],[['kef',200],['yul',35],['mey',1],['fnd',10]],[['yum',3],['bp',30],['ek',1],['dom',1]]];
+const BRN=['Klasik kahvaltı','Yulaf lapası','Menemen','Yoğurtlu yulaf kâsesi','Lorlu omlet','Fıstık ezmeli tost','Mantarlı kaşarlı omlet','Hindi fümeli tost','Kefirli gece yulafı','Yumurtalı kahvaltı'];
+const LU=[[['tav',150],['bul',100],['sal',1],['zy',1],['yog',100]],[['mer',1],['kof',120],['sal',1],['zy',1]],[['ton',120],['sal',1],['zy',1],['ek',2],['ayr',1]],[['bak',200],['pir',80],['cac',1],['sal',1]],[['hin',150],['pat',150],['izs',1],['zy',1]],[['tav',150],['mak',120],['sal',1],['zy',1]],[['dana',130],['bul',100],['sal',1],['zy',1]],[['ymer',220],['yog',150],['sal',1],['ek',1]],[['tavs',180],['kinoa',100],['sal',1],['zy',1]],[['ezo',1],['nohs',100],['ton',80],['sal',1],['zy',1]],[['etsote',160],['bul',90],['cac',1]],[['yayla',1],['tavb',150],['sal',1],['zy',1]]];
+const DI=[[['bal',180],['sal',1],['zy',1],['pat',120]],[['tav',150],['izs',1],['yog',150],['zy',1]],[['seb',1],['kof',100],['cac',1]],[['som',140],['izs',1],['sal',1],['zy',1]],[['mer',1],['hin',130],['sal',1],['zy',1]],[['dana',120],['izs',1],['yog',150]],[['tav',150],['bul',80],['sal',1],['zy',1]],[['hams',170],['sal',1],['zy',1],['ek',1]],[['ispn',1],['yum',2],['ek',1]],[['corb',1],['tavb',150],['karn',1],['zy',1]],[['kab',1],['dana',110],['yog',150]],[['etsote',150],['karn',1],['sal',1],['zy',1]]];
+const SA=[[['elm',1],['bad',10]],[['syog',150]],[['mey',1],['cev',2]],[['kef',200],['mey',1]],[['yog',150],['yul',15]],[['muz',1],['bad',6]],[['ayr',1],['ek',1],['bp',20]],[['hav',1],['hum',3]],[['prt',1],['fnd',10]],[['lebl',25],['ayr',1]]];
+const SB=[[['syog',150]],[['sut',200]],[['lor',80],['dom',1]],[['kef',200]],[['yum',1],['dom',1]],[['syog',100],['cev',1]],[['yog',200]],[['kuruk',3],['bad',8]],[['grv',3],['lor',60]],[['bitter',1],['sut',200]]];
+const PROT=['yum','bp','lor','syog','tav','hin','kof','som','bal','ton','dana','kasar','pek','tavs','etsote','hams','tavb'];
+const CARB=['bul','pir','mak','pat','ek','yul','muz','kinoa','nohs','lebl','grv','kuruk'];
+const DM={denge:['Dengeli','Akdeniz tarzı, 5 öğün. Uzun vadede sürdürmesi en kolay yöntem; çoğu kişi için ilk tercih.'],if:['Aralıklı oruç 16:8','Aynı kalori 12:00-20:00 arasında 3 öğünde. Sabah su, şekersiz çay ve kahve serbest. Az ama doyurucu öğün sana kolay geliyorsa seç.'],dk:['Düşük karbonhidrat','Ekmek, pilav ve makarna yarıya iner; protein ve sağlıklı yağ artar. İlk haftalarda tartı daha hızlı düşer, bunun bir kısmı sudur.']};
+Object.assign(F,{byog:['Soya ya da hindistan cevizi yoğurdu','g',.6,.04,25],bsut:['Şekersiz soya ya da badem sütü','ml',.4,.03,50],gek:['Glutensiz ekmek','dilim',65,1.5,1],gyul:['Glutensiz yulaf ya da karabuğday','g',3.6,.12,5],pekm:['Üzüm pekmezi','tatlı kaşığı',20,0,1],keten:['Öğütülmüş keten tohumu','tatlı kaşığı',27,1,1,1],soda:['Sade maden suyu','bardak',0,0,1,1]});
+const NO={
+ balik:['Balık ve deniz ürünü',['bal','som','ton','hams'],'Balık öğünlerine protein alternatifi ve omega-3 için ceviz ya da keten tohumu kondu.'],
+ et:['Kırmızı et',['dana','kof','etsote'],''],
+ tavuk:['Tavuk ve hindi',['tav','hin','tavs','tavb','pek'],''],
+ yumurta:['Yumurta',['yum'],''],
+ sut:['Süt ürünleri',['bp','lor','kasar','yog','syog','sut','kef','cac','ayr','ispn','yayla'],'Süt ürünleri yerine bitkisel süt ve yoğurt kondu; kalsiyum katkılı olanları seç.'],
+ gluten:['Gluten',['ek','bul','mak','grv','yul','ezo','kof'],'Glutensiz seçenekler kondu; çorba, sos ve hazır ürünlerde un olabilir, içeriğe bak.'],
+ kuruyemis:['Kuruyemiş',['cev','bad','fnd','fst'],'Kuruyemişler çıkarıldı; paketlerdeki eser miktar uyarılarına dikkat et.'],
+ baklagil:['Kuru baklagil',['bak','mer','ymer','nohs','hum','lebl','ezo'],'']
+};
+const SUB={bal:['tav','hin','dana','yum','bak'],som:['tavb','tav','dana','yum','bak'],ton:['tav','hin','yum','bak','lor'],hams:['tavb','tav','dana','yum','bak'],
+ dana:['hin','tav','bal','yum','bak'],kof:['tavs','hin','dana','bal','yum','bak'],etsote:['tavs','tav','bal','yum','bak'],
+ tav:['dana','bal','yum','bak','lor'],hin:['dana','bal','yum','bak','lor'],tavs:['etsote','dana','bal','yum','bak'],tavb:['dana','som','yum','bak'],pek:['kasar','bp','yum','hum'],
+ yum:['lor','bp','kasar','hum','nohs'],bp:['yum','hum','zey'],lor:['yum','hum','nohs'],kasar:['yum','hum','pek'],yog:['byog'],syog:['byog'],sut:['bsut'],kef:['bsut'],cac:['sal'],ayr:['soda'],ispn:['kab'],yayla:['corb'],
+ ek:['gek'],bul:['pir','kinoa'],mak:['pat','pir'],grv:['lebl','fnd'],yul:['gyul'],ezo:['mer','corb'],
+ cev:['zey'],bad:['zey'],fnd:['zey'],fst:['pekm'],
+ bak:['tavs','etsote','yum','seb'],mer:['corb','yayla'],ymer:['tavs','etsote','kab'],nohs:['pat','bul'],hum:['syog','byog','zey'],lebl:['grv','prt']};
+CARB.push('gek','gyul');
+const exG=k=>{const p=P(),no=(p&&p.no)||[];return no.find(g=>NO[g]&&NO[g][1].indexOf(k)>=0)};
+function subs(list){const out=[];let fish=false;
+  list.forEach(([k,a])=>{const g=exG(k);if(!g){out.push([k,a]);return}if(g==='balik')fish=true;
+    const alt=(SUB[k]||[]).find(x=>!exG(x));if(!alt)return;
+    const f=F[k],fa=F[alt],amt=fa[5]?1:Math.max(fa[4],Math.round(a*f[2]/fa[2]/fa[4])*fa[4]),ex=out.find(o=>o[0]===alt);
+    if(ex){if(!fa[5])ex[1]+=amt}else out.push([alt,amt,f[0]+' yerine'])});
+  if(fish){const o3=exG('cev')?['keten',1,'omega-3 için']:['cev',2,'omega-3 için'];if(!out.find(o=>o[0]===o3[0]))out.push(o3)}
+  return out}
+Object.assign(F,{tsut:['Şekersiz tarçınlı sütlaç','kâse',140,5,1,1],tmuh:['Yulaflı tarçınlı fırın elma','porsiyon',130,2,1,1],tpud:['Meyveli chia puding','kâse',160,6,1,1],tmuz:['Muzlu yulaf kurabiyesi','porsiyon',150,4,1,1],tkak:['Kakaolu süzme yoğurt tatlısı','kâse',130,10,1,1],tbal:['Şekersiz cevizli balkabağı tatlısı','porsiyon',120,2,1,1],tdon:['Muzlu çilekli yoğurt dondurması','kâse',120,5,1,1],tsup:['Hurmalı cevizli enerji topu','porsiyon',140,3,1,1]});
+const TAT=['tkak','tmuh','tsut','tmuz','tdon','tbal','tpud','tsup'];
+NO.sut[1].push('tsut','tpud','tkak','tdon');NO.kuruyemis[1].push('tbal','tsup');NO.gluten[1].push('tmuh','tmuz','tsup');
+Object.assign(SUB,{tsut:['tmuh','tbal','mey'],tpud:['tmuh','tsup','mey'],tkak:['tmuz','tbal','mey'],tdon:['tmuh','tbal','mey'],tbal:['tmuh','tsut','mey'],tsup:['tkak','tdon','mey'],tmuh:['tbal','tkak','mey'],tmuz:['tkak','tbal','mey']});
+Object.assign(F,{tayva:['Tarçınlı fırın ayva ya da armut','porsiyon',110,1,1,1],tmus:['Şekersiz muzlu kakaolu puding','kâse',150,6,1,1],tcil:['Çilekli yulaflı yoğurt parfe','kâse',140,8,1,1],thav:['Havuçlu tarçınlı toplar','porsiyon',130,3,1,1],tbrw:['Unsuz muzlu kakaolu brownie','dilim',160,6,1,1],tkay:['Kayısılı cevizli yoğurt lokması','porsiyon',120,4,1,1],tpan:['Şekersiz muzlu yulaf pankek','porsiyon',160,8,1,1],tcmp:['Şekersiz tarçınlı elma kompostosu','kâse',90,0,1,1]});
+TAT.splice(0,TAT.length,'tkak','tayva','tmuh','tmus','tsut','tcmp','tmuz','tcil','tdon','tbrw','tbal','thav','tpud','tpan','tsup','tkay');
+NO.sut[1].push('tmus','tcil','tkay');NO.gluten[1].push('tcil','thav','tpan');NO.yumurta[1].push('tbrw','tpan');NO.kuruyemis[1].push('tkay');
+['tsut','tpud','tkak','tdon','tbal','tsup','tmuh','tmuz'].forEach(k=>SUB[k].splice(SUB[k].length-1,0,'tayva','tcmp'));
+Object.assign(SUB,{tmus:['tayva','tcmp','mey'],tcil:['tayva','tcmp','mey'],thav:['tcmp','tayva','mey'],tbrw:['tayva','tcmp','mey'],tkay:['tcmp','tayva','mey'],tpan:['tayva','tcmp','mey'],tayva:['tcmp','mey'],tcmp:['tayva','mey']});
+const dietMeth=()=>{const p=P();return p&&p.age>=18&&DM[p.diet]?p.diet:'denge'};
+function dietDay(target,i){
+  const meth=dietMeth(),lc=meth==='dk',pks=a=>a.map(x=>x[0]).filter(k=>PROT.indexOf(k)>=0);
+  const pp=P()||{},j=i+(pp.dofs||0),sw=(pp.swap&&pp.swap[i])||{};
+  const li=(j*5+2+(sw.l||0))%LU.length,bi=(j+(sw.b||0))%BR.length,sa=SA[(j*3+(sw.sa||0))%SA.length],tat=j%7===2||j%7===5,sb=SB[(j*7+4+(sw.sb||0))%SB.length],td=[[TAT[(Math.floor(j/7)*2+(j%7===5?1:0)+(sw.t||0))%TAT.length],1]];
+  let dj=(j*7+5+(sw.d||0))%DI.length;if(!sw.l&&!sw.d)for(let t=0;t<3&&pks(LU[li]).some(k=>pks(DI[dj]).indexOf(k)>=0);t++)dj=(dj+1)%DI.length;
+  const slots=(meth==='if'?[['İlk öğün · 12:00',LU[li]],['Ara öğün · 16:00',sa.concat(sb)],['Son öğün · 19:30',DI[dj]]]:[['Kahvaltı',BR[bi],BRN[bi]],['Ara öğün',sa],['Öğle yemeği',LU[li]],['Antrenman sonrası ya da ikindi',sb],['Akşam yemeği',DI[dj]]]).concat(tat?[['Akşam yemeği sonrası tatlı',td]]:[]).map(s=>[s[0],subs(s[1]),s[2]]);
+  const half=(f,a)=>Math.max(f[4],Math.round(a*.5/f[4])*f[4]);
+  let fix=0,sc=0,pk=0;
+  slots.forEach(s=>s[1].forEach(([k,a])=>{const f=F[k];if(f[5])fix+=a*f[2];else if(lc&&CARB.indexOf(k)>=0)fix+=half(f,a)*f[2];else if(PROT.indexOf(k)>=0)pk+=a*f[2];else sc+=a*f[2]}));
+  const pm=Math.min(meth==='denge'?1.35:1.8,Math.max(.65,(target-fix)/(sc+pk))),m=sc?Math.min(3,Math.max(.6,(target-fix-pk*pm)/sc)):1;
+  let tk=0,tp=0;
+  const meals=slots.map(s=>{let mk=0;
+    const items=s[1].map(([k,a,nt])=>{const f=F[k];const amt=f[5]?a:lc&&CARB.indexOf(k)>=0?half(f,a):Math.max(f[4],Math.round(a*(PROT.indexOf(k)>=0?pm:m)/f[4])*f[4]);
+      mk+=amt*f[2];tk+=amt*f[2];tp+=amt*f[3];return {k,n:f[0],amt,u:f[1],nt}});
+    return {name:s[0],sub:s[2]||'',items,kcal:Math.round(mk)}});
+  return {meals,kcal:Math.round(tk),prot:Math.round(tp)};
+}
+const GR={yum:[50,'g'],ek:[25,'g'],zey:[4,'g'],zy:[5,'ml'],cev:[4,'g'],bad:[1.2,'g'],muz:[100,'g'],elm:[150,'g'],mey:[120,'g'],mer:[250,'ml'],seb:[200,'g'],sal:[200,'g'],cac:[200,'g'],ayr:[200,'ml'],dom:[150,'g'],izs:[150,'g']};
+Object.assign(GR,{gek:[30,'g'],pekm:[7,'g'],keten:[5,'g'],soda:[200,'ml'],fst:[8,'g'],man:[100,'g'],pek:[20,'g'],karn:[200,'g'],ispn:[250,'g'],kab:[250,'g'],corb:[250,'ml'],ezo:[250,'ml'],yayla:[250,'ml'],hav:[150,'g'],hum:[15,'g'],kuruk:[7,'g'],fnd:[1.4,'g'],prt:[150,'g'],grv:[5,'g'],bitter:[10,'g']});
+Object.assign(GR,{tsut:[150,'g'],tmuh:[150,'g'],tpud:[150,'g'],tmuz:[50,'g'],tkak:[150,'g'],tbal:[150,'g'],tdon:[120,'g'],tsup:[40,'g']});
+Object.assign(GR,{tayva:[150,'g'],tmus:[150,'g'],tcil:[150,'g'],thav:[45,'g'],tbrw:[60,'g'],tkay:[50,'g'],tpan:[90,'g'],tcmp:[200,'g']});
+const grTxt=(k,a)=>{const g=GR[k];return g?'yaklaşık '+Math.round(a*g[0])+' '+g[1]:''};
+const RCP={
+ yum:['Yumurtayı kaynayan suya koy.','Rafadan için 6, katı için 9-10 dakika haşla.','Soğuk suya alıp soy.'],
+ tav:['Tavuğu ince dilimle; tuz, karabiber, kekik ve limonla 15 dakika beklet.','Yağsız ızgara tavada her yüzünü 4-5 dakika pişir.','İçi beyazlaşınca al, 2 dakika dinlendir.'],
+ hin:['Hindiyi yoğurt, sarımsak ve pul biberle 20 dakika marine et.','Izgara tavada her yüzünü 4-5 dakika pişir; kurumaması için fazla çevirme.'],
+ kof:['Yağsız kıymayı rendelenmiş soğan, maydanoz, tuz, kimyon ve karabiberle yoğur.','Ceviz büyüklüğünde yassı köfteler yap.','Izgarada ya da 200°C fırında 12-15 dakika pişir.'],
+ som:['Somonu tuz, karabiber, limon ve dereotuyla tatlandır.','Yağlı kâğıt serili tepside 200°C fırında 12-15 dakika pişir.'],
+ bal:['Balığı temizle, içine limon dilimi ve defne koy, az tuz serp.','Izgarada ya da 200°C fırında her yüzünü 6-8 dakika pişir.'],
+ ton:['Ton balığının suyunu süz.','Salata malzemeleriyle karıştır; limon ve listedeki zeytinyağıyla tatlandır.'],
+ dana:['Eti oda sıcaklığına getir, tuz ve karabiberle ovala.','Kızgın ızgara tavada her yüzünü 3-4 dakika pişir.','Haşlama yapacaksan soğan ve defneyle kısık ateşte 60-70 dakika pişir.'],
+ bul:['1 ölçü bulgura 2 ölçü sıcak su koy; istersen 1 tatlı kaşığı salça ve küp domates ekle.','Kapağı kapalı, kısık ateşte suyunu çekene kadar 12-15 dakika pişir.','10 dakika demlendir; tereyağı ekleme.'],
+ pir:['Esmer pirinci 30 dakika ılık suda beklet, süz.','1 ölçü pirince 2,5 ölçü suyla kısık ateşte 30-35 dakika pişir.'],
+ mak:['Makarnayı tuzlu kaynar suda paketteki süreden 1 dakika az haşla.','Süz; domates, sarımsak ve fesleğenle yağsız sos yap ya da listedeki zeytinyağıyla karıştır.'],
+ pat:['Patatesi kabuğuyla 20-25 dakika haşla ya da dilimleyip 200°C fırında 30 dakika pişir.','Tuz, kekik ve pul biberle tatlandır; kızartma yapma.'],
+ bak:['Akşamdan ıslattığın fasulye ya da nohudu haşla.','Soğan, salça ve domatesle az yağda 20-25 dakika pişir.'],
+ mer:['Kırmızı mercimeği soğan ve havuçla suda 20 dakika haşla.','Blenderdan geçir; tuz, kimyon ve limonla tatlandır. Tereyağı ve un ekleme.'],
+ seb:['Taze fasulye, kabak ya da bezelyeyi soğan ve domatesle tencereye al.','1 tatlı kaşığı zeytinyağı ve yarım su bardağı suyla kısık ateşte 25-30 dakika pişir.','Soğuk ya da ılık ye.'],
+ sal:['Marul, domates, salatalık ve yeşillikleri doğra.','Limon, sirke ve listedeki zeytinyağıyla tatlandır; hazır sos kullanma.'],
+ cac:['Yoğurdu biraz suyla aç.','Rendelenmiş salatalık, ezilmiş sarımsak, nane ve tuz ekle.'],
+ izs:['Kabak, biber, patlıcan ve mantarı iri doğra.','Tuz ve kekikle ızgara tavada ya da 200°C fırında 15-20 dakika pişir.'],
+ kinoa:['Kinoayı süzgeçte iyice yıka.','1 ölçü kinoaya 2 ölçü suyla 15 dakika pişir, 5 dakika demlendir.'],
+ karn:['Brokoli ya da karnabaharı çiçeklerine ayır.','Buharda ya da az suda 5-6 dakika, diri kalacak şekilde pişir; limon ve sarımsakla tatlandır.'],
+ nohs:['Haşlanmış nohudu süz; konserveyse yıka.','Salataya ekle; limon, kimyon ve maydanozla karıştır.'],
+ ymer:['Yeşil mercimeği 15 dakika haşlayıp suyunu dök.','Soğan, salça ve havuçla taze suda 25-30 dakika pişir.'],
+ tavs:['Tavuğu kuşbaşı doğra, yağsız tavada kendi suyunu çekene kadar çevir.','Biber, soğan, domates ve mantarı ekle; tuz ve kekikle 10 dakika pişir.'],
+ etsote:['Kuşbaşı eti yağsız tencerede suyunu salıp çekene kadar pişir.','Soğan, biber ve domatesi ekle; kısık ateşte et yumuşayana kadar 30-40 dakika pişir.'],
+ ispn:['Ispanağı yıka, soğanla az suda 8-10 dakika pişir.','Üzerine sarımsaklı yoğurt gezdir.'],
+ kab:['Sebzeyi doğra; soğan ve domatesle tencereye al.','1 tatlı kaşığı zeytinyağı ve az suyla kısık ateşte 20-25 dakika pişir.'],
+ hams:['Balığı temizle, tuzla; yağlı kâğıt serili tepsiye diz.','Üzerine limon dilimi koy, 200°C fırında 15-18 dakika pişir. Una bulayıp kızartma.'],
+ corb:['Kabak, havuç, soğan ve kerevizi doğra, suda 20 dakika haşla.','Blenderdan geçir ya da taneli bırak; tuz ve limonla tatlandır.'],
+ ezo:['Kırmızı mercimek, 1 yemek kaşığı bulgur ve soğanı suda 25 dakika pişir.','Salça, nane ve pul biber ekle; 5 dakika daha kaynat.'],
+ yayla:['2 yemek kaşığı pirinci suda haşla.','Yoğurdu bir kepçe sıcak suyla ılıştırıp tencereye ekle, karıştırarak bir taşım kaynat.','Kuru nane serp; un ve tereyağı ekleme.'],
+ tavb:['Butların derisini ayır; yoğurt, salça, sarımsak ve kekikle 30 dakika marine et.','200°C fırında 35-40 dakika pişir.']
+};
+Object.assign(RCP,{
+ tsut:['2 yemek kaşığı pirinci az suda haşla.','1 su bardağı yarım yağlı sütü ekleyip koyulaşana kadar pişir.','Şeker yerine 1 ezilmiş hurma ya da tatlandırıcı kullan; tarçınla servis et.'],
+ tmuh:['Elmayı ikiye böl, çekirdeğini oy.','İçine 1 yemek kaşığı yulaf, tarçın ve birkaç kuru üzüm koy.','180°C fırında 20-25 dakika pişir.'],
+ tpud:['2 yemek kaşığı chia tohumunu 150 ml sütle karıştır.','Buzdolabında en az 3 saat ya da bir gece beklet.','Üzerine doğranmış meyve ekle.'],
+ tmuz:['1 olgun muzu ezip 4 yemek kaşığı yulafla karıştır; tarçın ekle.','Kaşıkla yağlı kâğıda 4 kurabiye olarak dök.','180°C fırında 12-15 dakika pişir. Porsiyon 2 kurabiyedir.'],
+ tkak:['150 g süzme yoğurdu 1 tatlı kaşığı kakaoyla çırp.','Yarım ezilmiş muz ya da tatlandırıcıyla tatlandır.','Buzdolabında 30 dakika dinlendir.'],
+ tbal:['Balkabağını dilimle, tepsiye diz.','Şeker yerine tarçın serp, az su ekleyip 180°C fırında 30-35 dakika pişir.','Üzerine 2 dövülmüş ceviz serp.'],
+ tdon:['1 dondurulmuş muzu ve bir avuç çileği 100 g yoğurtla blenderdan geçir.','Hemen ye ya da 1 saat dondurucuda beklet.'],
+ tsup:['3 hurmanın çekirdeğini çıkarıp ez.','2 dövülmüş ceviz ve 1 yemek kaşığı yulafla yoğur.','4 küçük top yap. Porsiyon 2 toptur; kalanını buzdolabında sakla.']
+});
+Object.assign(RCP,{
+ tayva:['Ayva ya da armudu ikiye böl, çekirdeğini çıkar.','Üzerine tarçın ve 2-3 karanfil koy, tepsiye yarım su bardağı su ekle.','180°C fırında yumuşayana kadar 35-40 dakika pişir. Şeker ekleme.'],
+ tmus:['1 su bardağı yarım yağlı sütü 1 tatlı kaşığı nişasta ve 1 tatlı kaşığı kakaoyla karıştır.','Kısık ateşte koyulaşana kadar pişir.','Ocaktan alınca yarım ezilmiş muz ekle; kâselere paylaştırıp soğut. Bu ölçü 2 kâsedir.'],
+ tcil:['Kâseye 100 g yoğurt koy.','Üzerine doğranmış çilek ve 1 yemek kaşığı yulaf ekle.','Bir kat daha yoğurt ve çilekle bitir; tarçın serp.'],
+ thav:['1 rendelenmiş havucu 3 yemek kaşığı yulaf, 2 ezilmiş hurma ve tarçınla yoğur.','Ceviz büyüklüğünde 6 top yap, hindistan cevizine bula.','Buzdolabında 1 saat beklet. Porsiyon 2 toptur.'],
+ tbrw:['2 olgun muzu ez; 2 yumurta ve 2 yemek kaşığı kakaoyla çırp.','Yağlı kâğıt serili küçük kalıba dök.','180°C fırında 18-20 dakika pişir, 6 dilime böl. Porsiyon 1 dilimdir.'],
+ tkay:['3 kuru kayısıyı ılık suda 10 dakika beklet.','Her birinin içini aç, 1 tatlı kaşığı süzme yoğurt ve yarım ceviz koy.','Üzerine tarçın serp.'],
+ tpan:['1 muz, 1 yumurta ve 3 yemek kaşığı yulafı blenderdan geçir.','Yağsız yapışmaz tavada 4 küçük pankek pişir.','Üzerine tarçın ve birkaç dilim meyve koy. Porsiyon 2 pankektir.'],
+ tcmp:['1 elmayı küp doğra.','1,5 su bardağı su, tarçın ve karanfille 10-12 dakika kaynat.','Şeker eklemeden ılık ya da soğuk iç.']
+});
+const RB={
+ 'Klasik kahvaltı':['Yumurtayı 9-10 dakika haşla.','Peynir, zeytin ve doğranmış domates-salatalıkla tabağa al.'],
+ 'Yulaf lapası':['Yulafı sütle kısık ateşte 4-5 dakika karıştırarak pişir.','Dilimlenmiş muz, ceviz ve tarçınla servis et; şeker ekleme.'],
+ 'Menemen':['Biber ve domatesi listedeki zeytinyağıyla 5-6 dakika pişir.','Yumurtaları kır, hafifçe karıştır, 2 dakika sonra ocaktan al.','Peynir ve ekmekle ye.'],
+ 'Yoğurtlu yulaf kâsesi':['Süzme yoğurdu kâseye al.','Üzerine yulaf, doğranmış meyve ve badem ekle.'],
+ 'Lorlu omlet':['Yumurtaları çırp, lor ve maydanoz ekle.','Listedeki zeytinyağıyla yapışmaz tavada kısık ateşte iki yüzünü pişir.'],
+ 'Fıstık ezmeli tost':['Ekmekleri kızart.','Fıstık ezmesini sür, üzerine muz dilimleri diz; yanında sütünü iç.'],
+ 'Mantarlı kaşarlı omlet':['Mantar, biber ve ıspanağı yağsız tavada 3-4 dakika sotele.','Çırpılmış yumurtayı dök; üzerine kaşarı serpip katla.'],
+ 'Hindi fümeli tost':['Ekmeğin arasına hindi füme ve kaşarı koy.','Yağsız tost makinesinde ya da tavada kızart; domates ve zeytinle ye.'],
+ 'Kefirli gece yulafı':['Yulafı kefirle kavanozda karıştır.','Gece boyunca buzdolabında beklet; sabah meyve ve fındık ekle.'],
+ 'Yumurtalı kahvaltı':['Yumurtaları haşla ya da yağsız tavada pişir.','Peynir, ekmek ve bol yeşillikle ye.']
+};
+function rcpHtml(d,mi){
+  const p=P(),m=dietDay(calc(p).kcal,d).meals[mi];if(!m)return '';
+  const ol=a=>'<ol class="list">'+a.map(x=>'<li>'+x+'</li>').join('')+'</ol>';
+  let h='<div class="row sp"><div><div class="xs mut">'+(d+1)+'. gün · '+m.kcal+' kcal</div><h2>'+m.name+(m.sub?': '+m.sub:'')+'</h2></div><button class="del" data-a="closeSheet" data-v="x" aria-label="Kapat">×</button></div>';
+  h+='<h3>Malzemeler</h3><ul class="list">'+m.items.map(x=>'<li>'+esc(x.n)+' <span class="mut">'+amtTxt(x)+(x.nt?' · '+esc(x.nt):'')+'</span></li>').join('')+'</ul><h3>Hazırlanışı</h3>';
+  const seen={},it=m.items.filter(x=>RCP[x.k]&&!seen[x.k]&&(seen[x.k]=1));
+  const lk=n=>'<a class="xs" style="color:var(--pool);font-weight:600" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query='+encodeURIComponent(n.replace(/ \(.*?\)/g,'')+' tarifi')+'">Videolu tarifini ara</a>';
+  if(m.sub&&RB[m.sub]&&!m.items.some(x=>x.nt))h+=ol(RB[m.sub])+'<p>'+lk(m.sub)+'</p>';
+  else if(it.length)h+=it.map(x=>'<p><b>'+esc(x.n)+'</b> · '+lk(x.n)+'</p>'+ol(RCP[x.k])).join('');
+  else h+='<p class="sm mut">Bu öğün pişirme gerektirmiyor; malzemeleri ölçüp tabağa al.</p>';
+  return h+'<div class="note info">Gramlar pişmiş ağırlıktır. Zeytinyağını listedeki miktarı geçmeden kullan; tuzu azalt, baharat ve limon serbest.</div>';
+}
+const amtTxt=o=>{const g=grTxt(o.k,o.amt);return o.u==='serbest'?'serbest, '+g:o.amt+' '+o.u+(g?' ('+g+')':'')};
+
+/* ---------- durum ve kayıt ---------- */
+const mk=(name,sex,age,h,w,target)=>({id:'p'+Math.random().toString(36).slice(2,8),name,sex,age,h,w,target,level:'i',days:6,goal:'oto',ex:true,mode:'auto',start:iso(),custom:[],weights:[],hist:[],water:{},meals:{},kg:{},next:0,run:null});
+function defaults(){const a=mk('','k',null,null,null,null);a.ex=false;return {ts:0,active:0,profiles:[a]}}
+const ready=p=>p.age>0&&p.h>0&&p.w>0&&p.target>0;
+let state=defaults(),cloudRef=null,cloudOn=false,pushing=false,again=false,pushT=0;
+const ui={tab:'bugun',week:0,dday:-1,filter:'Tümü',pf:'Tümü',sheet:null,confirm:'',pday:-1,rest:null};
+try{const s=JSON.parse(localStorage.getItem('gucdefteri')||'null');if(s&&s.profiles&&s.profiles.length)state=s}catch(e){}
+const P=()=>state.profiles[state.active]||state.profiles[0];
+function save(){
+  state.ts=Date.now();
+  state.profiles.forEach(p=>{if(p.hist.length>150)p.hist=p.hist.slice(-150);if(p.weights.length>300)p.weights=p.weights.slice(-300)});
+  try{localStorage.setItem('gucdefteri',JSON.stringify(state))}catch(e){}
+  clearTimeout(pushT);pushT=setTimeout(push,1200);
+}
+async function push(){
+  if(!cloudRef)return;
+  if(pushing){again=true;return}
+  pushing=true;
+  try{await cloudRef.set({ts:state.ts,json:JSON.stringify(state)});cloudOn=true}catch(e){cloudOn=false}
+  pushing=false;if(again){again=false;push()}
+}
+async function initCloud(n){
+  try{
+    if(!window.claude||!window.claude.use){if((n||0)<5)setTimeout(()=>initCloud((n||0)+1),800);return}
+    const r=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
+    if(!r[0]||!r[1])return;
+    const id=await r[1].id();if(!id)return;
+    cloudRef=r[0].doc('data/users/'+id+'/state');
+    const snap=await cloudRef.get();cloudOn=true;
+    if(snap.exists){const d=snap.data();const remote=d&&d.json?JSON.parse(d.json):null;
+      if(remote&&remote.profiles&&remote.profiles.length&&(remote.ts||0)>=(state.ts||0)){state=remote;try{localStorage.setItem('gucdefteri',JSON.stringify(state))}catch(e){}}
+      else if(state.ts)push();
+    }else if(state.ts)push();
+    render();
+  }catch(e){}
+}
+
+/* ---------- görünümler ---------- */
+const weekOf=p=>Math.floor((p.seq||0)/cycle(p).length)%4+1;
+const dietIdx=p=>daysSince(p.start)%28;
+function exRow(o,extra){
+  const e=EX[o.x];if(!e)return '';
+  const dose=o.m?o.m+' dk':o.s+' × '+esc(o.r);
+  return '<div class="ex"><button class="thumb" data-a="ex" data-v="'+o.x+'" aria-label="'+esc(e.n)+' nasıl yapılır">'+art(e.art,true)+'</button><div class="grow"><div class="nm">'+esc(e.n)+'</div><div class="xs mut">'+esc(o.n||(o.m?e.g:'Dinlenme '+(o.rest||60)+' sn'))+'</div></div><div class="dose">'+dose+'</div>'+(extra||'')+'</div>';
+}
+function poolCard(p){
+  const pl=POOL[p.sex],t=dow(),nx=[1,2,3,4,5,6,7].map(k=>(t+k)%7).find(d=>pl.indexOf(d)>=0);
+  return '<section class="card"><h3>Havuz ve sauna günlerin</h3><div class="scroller">'+DAYS.map((d,i)=>'<span class="chip'+(pl.indexOf(i)>=0?' pool':'')+'"'+(i===t?' style="outline:2px solid var(--acc)"':'')+'>'+DS[i]+(pl.indexOf(i)>=0?' · havuz':'')+'</span>').join('')+'</div><p class="sm mut">'+(pl.indexOf(t)>=0?'Bugün havuz günün; antrenmanın sonunda yüzme ve sauna var.':'Bugün havuz yok; antrenmanın sonunda kardiyo var. Sıradaki havuz günün '+DAYS[nx]+'.')+'</p></section>';
+}
+function vBugun(){
+  const p=P(),c=calc(p),wk=weekOf(p),t=dow();let h='';
+  if(p.ex)h+='<div class="note">Bu profil örnek değerlerle açıldı. Yaşını, boyunu ve kilonu gir; program, kalori ve diyet listesi sana göre yeniden hesaplanır. <button class="btn sm ghost" style="margin-top:8px" data-a="tab" data-v="profil">Bilgilerimi gir</button></div>';
+  let sess,title,chips='';
+  if(p.mode==='custom'&&p.custom.length){const i=p.next%p.custom.length;sess=p.custom[i];title=sess.name;chips='<span class="chip">Kendi programım</span>'}
+  else{const cy=plan(p,wk),d=cy[(p.seq||0)%cy.length];sess={it:d.it};title=d.title;
+    chips='<span class="chip">Tur '+wk+' / 4 · '+((p.seq||0)%cy.length+1)+'. antrenman</span>'+(d.pool?'<span class="chip pool">Havuz günü</span>':'')+(d.sauna?'<span class="chip hot">Sauna</span>':'')}
+  const done=p.hist.some(x=>x.d===iso());
+  h+='<section class="card hero"><div class="sm mut">'+DAYS[t]+', '+trDate(iso())+'</div><h1>'+esc(title)+'</h1><div class="row wrap">'+chips+'<span class="chip">Yaklaşık '+dur(sess.it)+' dk</span>'+(done?'<span class="chip ok">Bugün tamamlandı</span>':'')+'</div>'+
+    '<button class="btn blk" data-a="'+(p.run?'tab':'start')+'" data-v="'+(p.run?'run':'today')+'">'+(p.run?'Antrenmana devam et':'Antrenmanı başlat')+'</button></section>';
+  {const w0=p.w0||p.w,tg=p.target,pc=Math.max(0,Math.min(100,w0!==tg?(w0-p.w)/(w0-tg)*100:100)),ph={zay:'Zorlu zayıflama',kes:'Sıkı yağ yakımı, kas korumalı',rek:'Yağ yak, kas yap',kas:'Yağsız kas kazanımı',form:'Formu koruma'}[G(p)];
+  h+='<section class="card"><div class="row sp"><h3>Hedef yolu</h3><span class="dose">'+p.w.toFixed(1)+' → '+tg+' kg</span></div><div class="bar"><i style="width:'+pc+'%;background:var(--good)"></i></div><p class="sm mut">Aşama: '+ph+'. '+(p.w>tg+0.5?(c.loss>0.05?'Bu kaloriyle haftada yaklaşık '+c.loss.toFixed(1).replace('.',',')+' kg; hedefe yaklaşık '+c.weeks+' hafta.':'Hedefin şu anki kilonun altında ama seçili hedef kalori açığı vermiyor; Profil sekmesinden hedefi değiştir.'):p.w<tg-0.5?'Hedefin kilo almak; kalori fazlası veriliyor.':'Hedef kilondasın.')+' Tartını girdikçe kalori, protein, diyet porsiyonları ve antrenman kendiliğinden güncellenir.</p></section>'}
+  h+=poolCard(p);
+  {const rs=Math.min(p.rseq||0,RUNP.length-1),rr=RUNP[rs];h+='<section class="card"><div class="row sp"><div class="grow"><div class="xs mut">Koşu programı · '+(rs+1)+' / '+RUNP.length+'</div><h3>'+rr[0]+'</h3></div><span class="chip">'+runMin(rr[1])+' dk</span></div>'+(p.run?'':'<button class="btn sm ghost" data-a="rstart" data-v="'+rs+'">Koşuyu başlat</button>')+'</section>'}
+  const mon=new Date();mon.setDate(mon.getDate()-t);const wkDone=p.hist.filter(x=>x.d>=iso(mon)).length;
+  h+='<section class="tiles"><div class="tile"><b>'+c.kcal+'</b><span>günlük kalori hedefi</span></div><div class="tile"><b>'+c.prot+' g</b><span>günlük protein</span></div><div class="tile"><b>'+wkDone+' / '+p.days+'</b><span>bu hafta antrenman</span></div><div class="tile"><b>'+p.w.toFixed(1)+' kg</b><span>hedef '+p.target+' kg</span></div></section>';
+  const wat=p.water[iso()]||0;
+  h+='<section class="card"><div class="row sp"><h3>Su</h3><span class="dose">'+(wat/1000).toFixed(2).replace('.',',')+' / '+(c.water/1000).toFixed(1).replace('.',',')+' L</span></div><div class="bar"><i style="width:'+Math.min(100,wat/c.water*100)+'%"></i></div><div class="row"><button class="btn sm grow" data-a="water" data-v="250">+ 1 bardak</button><button class="btn sm ghost" data-a="water" data-v="-250" aria-label="Bir bardak geri al">Geri al</button></div></section>';
+  const di=dietIdx(p),dd=dietDay(c.kcal,di),md=p.meals[di]||[];
+  h+='<section class="card"><div class="row sp"><h3>Bugünün öğünleri</h3><button class="chip" data-a="tab" data-v="beslenme">Tüm liste</button></div>'+dd.meals.map((m,i)=>'<div class="row"><button class="chk'+(md[i]?' on':'')+'" data-a="meal" data-v="'+di+'-'+i+'" aria-label="'+m.name+' yendi">'+(md[i]?'✓':'')+'</button><div class="grow sm" data-a="rcp" data-v="'+di+'-'+i+'" style="cursor:pointer"><b>'+m.name+'</b> <span class="mut">'+m.kcal+' kcal</span> <span class="xs" style="color:var(--pool);font-weight:600">Tarif</span><div class="xs mut">'+m.items.map(x=>esc(x.n)+' '+amtTxt(x)).join(' · ')+'</div></div></div>').join('')+'</section>';
+  return h;
+}
+function vProgram(){
+  const p=P(),wk=ui.week||weekOf(p);
+  let h='<div class="scroller"><button class="chip'+(p.mode==='auto'?' on':'')+'" data-a="mode" data-v="auto">Önerilen program</button><button class="chip'+(p.mode==='custom'?' on':'')+'" data-a="mode" data-v="custom">Kendi programım</button><button class="chip'+(p.mode==='kosu'?' on':'')+'" data-a="mode" data-v="kosu">Koşu</button></div>';
+  if(p.mode==='auto'){
+    const goalTxt={zay:'Zorlu zayıflama',kas:'Kilo ve kas alma',form:'Form koruma',rek:'Yağ yak, kas yap',kes:'Sıkı yağ yakımı, kas korumalı'}[G(p)],cur=weekOf(p),cy=plan(p,wk),nx=(p.seq||0)%cy.length,pd=POOL[p.sex].indexOf(dow())>=0;
+    h+='<div><h2>'+goalTxt+' · sıralı program</h2><p class="sm mut">'+cy.length+' antrenman sırayla ilerler. Hangi gün gelirsen sıradaki antrenmanı yaparsın; gelmediğin gün atlanmaz, kaldığın yerden devam edersin. Havuz günlerinde ('+POOL[p.sex].map(i=>DAYS[i]).join(', ')+') sona yüzme ve sauna, diğer günlerde kardiyo eklenir.</p></div>';
+    h+=poolCard(p);
+    h+='<div class="scroller">'+[1,2,3,4].map(i=>'<button class="chip'+(i===wk?' on':'')+'" data-a="week" data-v="'+i+'">Tur '+i+(i===cur?' · şimdi':'')+'</button>').join('')+'</div><div class="note info">'+WEEKNOTE[wk]+(p.age>=45?' Yaşına göre sıçramalı hareketler ve HIIT yerine eklem dostu seçenekler kondu, dinlenmeler uzatıldı.':'')+' Bugün '+(pd?'havuz günün; yüzme ve saunalı sürüm gösteriliyor.':'havuz günün değil; kardiyolu sürüm gösteriliyor.')+'</div>';
+    cy.forEach(d=>{
+      const isNx=wk===cur&&d.i===nx,open=ui.pday===d.i||(ui.pday<0&&isNx);
+      h+='<section class="card"><div class="row sp" data-a="pday" data-v="'+d.i+'" style="cursor:pointer"><div class="grow"><div class="xs mut">'+(d.i+1)+'. antrenman'+(isNx?' · sıradaki':'')+'</div><h3>'+d.title+'</h3></div><div class="row wrap" style="justify-content:flex-end">'+(d.pool?'<span class="chip pool">Havuz</span><span class="chip hot">Sauna</span>':'')+'<span class="chip">'+dur(d.it)+' dk</span></div></div>';
+      if(open){h+=(d.note?'<p class="sm mut">'+d.note+'</p>':'')+'<div>'+d.it.map(o=>exRow(o)).join('')+'</div><button class="btn sm ghost" data-a="start" data-v="d'+d.i+'">Bu antrenmanı başlat</button>'}
+      h+='</section>'});
+    h+='<div class="note">Üst üste en fazla 3 gün çalış, haftada en az 1 gün dinlen. Dinlenme gününde 45 dakikalık yürüyüş yeterli. Antrenman dışındaki saatlerde de günde 8-10 bin adımı hedefle.</div>';
+    h+='<section class="card"><h3>Havuz ve sauna nasıl kullanılır</h3><ul class="list"><li>Havuza ağırlık çalışmasından sonra gir. Yüzme hem ek kalori yakar hem kas ağrısını azaltır.</li><li>Saunaya en son gir: 8-12 dakika, sonra serin duş. Haftada en fazla 3-4 kez.</li><li>Saunadan önce ve sonra su iç. Tartıdaki ani düşüş su kaybıdır.</li><li>Baş dönmesi, çarpıntı ya da bulantıda hemen çık. Tansiyon ya da kalp rahatsızlığı varsa önce doktoruna danış.</li></ul></section>';
+  }else if(p.mode==='kosu'){
+    const rs=Math.min(p.rseq||0,RUNP.length-1);
+    h+='<div><h2>Koşu: 3 km 15 dakika</h2><p class="sm mut">36 koşuluk sıralı plan; haftada 3 koşuyla yaklaşık 12 hafta sürer. Koşular arasında en az 1 gün ara ver. Bir koşu çok zor geldiyse ilerlemeden aynısını tekrarla.</p></div><div class="note info">3 km için 15 dakika iddialı bir hedef (5:00 /km). Şu an zorlanıyorsan plan sonunda 16-18 dakika da iyi bir sonuçtur; koşmaya devam ettikçe süre düşer. Nefes için burundan al, ağızdan ver; rahat koşularda konuşabilecek kadar yavaş koş.</div>';
+    RUNP.forEach((r,i)=>{if(i<rs-1||i>rs+5)return;
+      h+='<section class="card"><div class="row sp"><div class="grow"><div class="xs mut">'+(Math.floor(i/3)+1)+'. hafta · '+(i%3+1)+'. koşu'+(i===rs?' · sıradaki':i<rs?' · yapıldı':'')+'</div><h3>'+r[0]+'</h3></div><span class="chip">'+runMin(r[1])+' dk</span></div>'+(i===rs?'<ul class="list">'+segTxt(r[1])+'</ul><button class="btn sm" data-a="rstart" data-v="'+i+'">Koşuyu başlat</button>':'<button class="btn sm ghost" data-a="rstart" data-v="'+i+'">Bu koşuyu başlat</button>')+'</section>'});
+    h+='<p class="xs mut">İlerleme: '+(p.rseq||0)+' / '+RUNP.length+' koşu tamamlandı.</p>';
+  }else{
+    h+='<div><h2>Kendi programım</h2><p class="sm mut">Günleri ve hareketleri dilediğin gibi düzenle. Değişiklikler kendiliğinden kaydedilir.</p></div>';
+    p.custom.forEach((d,di)=>{
+      h+='<section class="card"><div class="row"><input id="cn'+di+'" aria-label="Gün adı" value="'+esc(d.name)+'" data-c="cname" data-v="'+di+'"><button class="del" data-a="cdel" data-v="'+di+'" aria-label="Günü sil">'+(ui.confirm==='cd'+di?'Sil?':'×')+'</button></div><div>'+
+        d.it.map((o,ii)=>{const e=EX[o.x];if(!e)return '';const k=di+'-'+ii;
+          return '<div class="ex"><button class="thumb" data-a="ex" data-v="'+o.x+'" aria-label="'+esc(e.n)+'">'+art(e.art)+'</button><div class="grow"><div class="nm">'+esc(e.n)+'</div><div class="row" style="margin-top:4px">'+
+            (o.m!=null?'<input class="mini" id="cm'+k+'" type="number" inputmode="numeric" min="1" value="'+o.m+'" data-c="cm" data-v="'+k+'" aria-label="Dakika"><span class="xs mut">dk</span>'
+              :'<input class="mini" id="cs'+k+'" type="number" inputmode="numeric" min="1" max="10" value="'+o.s+'" data-c="cs" data-v="'+k+'" aria-label="Set"><span class="xs mut">set</span><input class="mini" id="cr'+k+'" value="'+esc(o.r)+'" data-c="cr" data-v="'+k+'" aria-label="Tekrar" style="width:84px"><span class="xs mut">tekrar</span>')+
+            '</div></div><button class="del" data-a="cidel" data-v="'+k+'" aria-label="Hareketi çıkar">×</button></div>'}).join('')+
+        '</div><div class="row"><button class="btn sm ghost grow" data-a="pick" data-v="'+di+'">Hareket ekle</button>'+(d.it.length?'<button class="btn sm grow" data-a="start" data-v="c'+di+'">Başlat</button>':'')+'</div></section>'});
+    h+='<button class="btn ghost blk" data-a="cadd">Yeni gün ekle</button><button class="btn ghost blk" data-a="kali">Hazır kalistenik programı ekle (3 gün)</button>';
+  }
+  return h;
+}
+function vHareket(){
+  let h='<div><h2>Hareket kütüphanesi</h2><p class="sm mut">Bir harekete dokun; hareketli çizimi ve yapılışını gör.</p></div><div class="scroller">'+GROUPS.map(g=>'<button class="chip'+(g===ui.filter?' on':'')+'" data-a="filter" data-v="'+g+'">'+g+'</button>').join('')+'</div><div class="grid2">';
+  Object.keys(EX).forEach(k=>{const e=EX[k];if(ui.filter!=='Tümü'&&e.g!==ui.filter)return;
+    h+='<button class="lib" data-a="ex" data-v="'+k+'">'+art(e.art,true)+'<b>'+esc(e.n)+'</b><span class="xs mut">'+e.g+'</span></button>'});
+  return h+'</div>';
+}
+function vBeslenme(){
+  const p=P(),c=calc(p),cur=dietIdx(p),i=ui.dday<0?cur:ui.dday,w=Math.floor(i/7),dd=dietDay(c.kcal,i),md=p.meals[i]||[];
+  let h='<div><h2>1 aylık beslenme planı</h2><p class="sm mut">Günlük hedefin '+c.kcal+' kcal. Bakım kalorin '+c.tdee+' kcal'+(c.loss>0.05?', aradaki açık haftada yaklaşık '+c.loss.toFixed(1).replace('.',',')+' kg yağ kaybı sağlar.':'.')+'</p></div>';
+  h+='<section class="tiles"><div class="tile"><b>'+c.prot+' g</b><span>protein</span></div><div class="tile"><b>'+c.carb+' g</b><span>karbonhidrat</span></div><div class="tile"><b>'+c.fat+' g</b><span>yağ</span></div><div class="tile"><b>'+(c.water/1000).toFixed(1).replace('.',',')+' L</b><span>su</span></div></section>';
+  {const an=p.age<18?'18 yaş altında sert kalori kısıtlaması uygulanmaz; açık bilerek küçük tutuldu. Diyete başlamadan önce doktoruna danış.':p.age>=60?'Yaşına göre kalori açığı yumuşak, protein yüksek tutuldu; amaç kası koruyarak yağ kaybetmek. Yoğurt, kefir ve peynir öğünlerini atlama.':p.age>=45?'Yaşına göre kalori açığı biraz yumuşatıldı'+(p.age>=50?', protein artırıldı':'')+'. '+(p.sex==='k'?'Kemik sağlığı için süt ürünü öğünlerini atlama.':'Kas kaybını önlemek için her öğünde protein olsun.'):'';if(an)h+='<div class="note info">'+an+'</div>'}
+  if(c.kcal>c.tdee+50)h+='<div class="note info">Hedefin kilo almak: liste, günlük harcamandan '+(c.kcal-c.tdee)+' kcal fazla verecek şekilde hazırlandı. Öğün atlama; antrenmanda kardiyo kısa, ağırlık çalışması ağır tutuluyor ki aldığın kilo kas olsun.</div>';
+  if(c.atFloor)h+='<div class="note">Kalori hedefin güvenli alt sınırda ('+c.kcal+' kcal). Daha aşağısı kas kaybına ve metabolizmanın yavaşlamasına yol açar; açığı antrenmanla büyüt.</div>';
+  {const no=(p.no||[]).filter(g=>NO[g]);h+=no.length?'<div class="note info"><b>Listeden çıkarılanlar:</b> '+no.map(g=>NO[g][0]).join(', ')+'. Yerlerine konan alternatifler öğünlerde belirtildi. '+no.map(g=>NO[g][2]).filter(Boolean).join(' ')+' <button class="chip" data-a="tab" data-v="profil" style="margin-top:6px">Seçimi değiştir</button></div>':'<button class="chip" data-a="tab" data-v="profil" style="align-self:flex-start">Yemediğim besinleri ve alerjilerimi seç</button>'}
+  if(p.age>=18){const dm=dietMeth();h+='<section class="card"><h3>Diyet yöntemi</h3><div class="scroller">'+Object.keys(DM).map(k=>'<button class="chip'+(k===dm?' on':'')+'" data-a="diet" data-v="'+k+'">'+DM[k][0]+'</button>').join('')+'</div><p class="sm mut">'+DM[dm][1]+'</p><p class="xs mut">Üç yöntemde de kalori ve protein hedefin aynı. Kilo kaybını belirleyen şey kalori açığı ve bunu sürdürebilmen; sana en kolay geleni seç.'+(dm==='if'?' Diyabetin varsa, gebeysen ya da emziriyorsan aralıklı oruç uygulama.':'')+'</p></section>'}
+  h+='<div class="scroller">'+[0,1,2,3].map(x=>'<button class="chip'+(x===w?' on':'')+'" data-a="dweek" data-v="'+x+'">Hafta '+(x+1)+'</button>').join('')+'</div>';
+  h+='<div class="scroller">'+[0,1,2,3,4,5,6].map(d=>{const k=w*7+d;return '<button class="chip'+(k===i?' on':'')+'" data-a="dday" data-v="'+k+'">'+(k+1)+'. gün'+(k===cur?' · bugün':'')+'</button>'}).join('')+'</div>';
+  if(dd.kcal<c.kcal*.85||dd.prot<c.prot*.6)h+='<div class="note">Çıkardığın besinler yüzünden bu günün listesi kalori ya da protein hedefini karşılamıyor. Bu kadar kısıtlı beslenmede bir diyetisyenle çalışman gerekir.</div>';
+  h+='<section class="card"><div class="row sp"><h3>'+(i+1)+'. gün</h3><span class="dose">'+dd.kcal+' kcal · '+dd.prot+' g protein</span></div>'+dd.meals.map((m,mi)=>'<div class="meal"><div class="row"><button class="chk'+(md[mi]?' on':'')+'" data-a="meal" data-v="'+i+'-'+mi+'" aria-label="'+m.name+' yendi">'+(md[mi]?'✓':'')+'</button><button class="grow" data-a="rcp" data-v="'+i+'-'+mi+'" style="background:none;border:0;color:inherit;font:inherit;text-align:left;padding:0;cursor:pointer"><b>'+m.name+'</b>'+(m.sub?' <span class="mut sm">'+m.sub+'</span>':'')+' <span class="xs" style="color:var(--pool);font-weight:600">Tarif</span></button><span class="dose">'+m.kcal+'</span><button class="chip" data-a="swap" data-v="'+i+'-'+mi+'" aria-label="'+m.name+' öğününü değiştir">Değiştir</button></div><ul>'+m.items.map(x=>'<li>'+esc(x.n)+' <span>'+amtTxt(x)+(x.nt?' · '+esc(x.nt):'')+'</span></li>').join('')+'</ul></div>').join('')+'</section>';
+  const shop={};for(let d=0;d<7;d++)dietDay(c.kcal,w*7+d).meals.forEach(m=>m.items.forEach(x=>{if(x.u==='serbest')return;shop[x.k]=shop[x.k]||{n:x.n,u:x.u,a:0};shop[x.k].a+=x.amt}));
+  h+='<section class="card"><details><summary>Hafta '+(w+1)+' alışveriş listesi</summary><table>'+Object.keys(shop).map(k=>'<tr><td>'+esc(shop[k].n)+'</td><td>'+(shop[k].u==='g'&&shop[k].a>=1000?(shop[k].a/1000).toFixed(1).replace('.',',')+' kg':shop[k].a+' '+shop[k].u+(GR[k]?' ('+grTxt(k,shop[k].a)+')':''))+'</td></tr>').join('')+'</table><p class="xs mut">Et, tavuk, balık ve pilav gramları pişmiş ağırlıktır; çiğ alırken yaklaşık %30 fazlasını hesapla.</p></details></section>';
+  h+='<section class="card"><h3>Kurallar</h3><ul class="list"><li>Her öğünde protein olsun; kas kaybını önler ve tok tutar.</li><li>Çiğ sebze, salata ve yeşillik serbest. Şekerli içecek, meyve suyu ve paketli atıştırmalık yok.</li><li>Çay ve kahve şekersiz. Yemeklerde ölçülen dışında yağ kullanma.</li><li>Antrenmandan 1,5-2 saat önce ana öğün, sonrasında 1 saat içinde proteinli ara öğün ye.</li><li>Haftada 1 öğün serbest; o öğünde de porsiyonu abartma.</li><li>Haftada 1 kez, sabah aç karnına tartıl ve İlerleme sekmesine gir. Kalori hedefi yeni kilona göre güncellenir.</li></ul><p class="xs mut">Diyabet, tiroid, böbrek rahatsızlığı, gebelik ya da emzirme durumunda bu planı uygulamadan önce doktoruna ya da diyetisyenine göster.</p></section>';
+  return h;
+}
+function chart(ws,target){
+  if(ws.length<2)return '<p class="sm mut">Grafik için en az iki tartı kaydı gir.</p>';
+  const W=320,H=150,pl=34,pr=10,pt=10,pb=22,vals=ws.map(x=>x.kg).concat(target?[target]:[]);
+  let mn=Math.floor(Math.min.apply(0,vals)-1),mx=Math.ceil(Math.max.apply(0,vals)+1);
+  const X=i=>pl+i*(W-pl-pr)/(ws.length-1),Y=v=>pt+(mx-v)*(H-pt-pb)/(mx-mn);
+  const pts=ws.map((x,i)=>X(i).toFixed(1)+','+Y(x.kg).toFixed(1)).join(' '),last=ws[ws.length-1];
+  let s='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%" role="img" aria-label="Kilo grafiği">';
+  [mn,(mn+mx)/2,mx].forEach(v=>{s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="var(--line)"/><text x="'+(pl-6)+'" y="'+(Y(v)+4)+'" text-anchor="end" font-size="11" fill="var(--mut)">'+v+'</text>'});
+  if(target)s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(target)+'" y2="'+Y(target)+'" stroke="var(--good)" stroke-dasharray="4 4"/><text x="'+(W-pr)+'" y="'+(Y(target)-4)+'" text-anchor="end" font-size="11" fill="var(--good)">hedef '+target+'</text>';
+  s+='<polygon points="'+pl+','+(H-pb)+' '+pts+' '+X(ws.length-1)+','+(H-pb)+'" fill="var(--acc)" opacity=".12"/><polyline points="'+pts+'" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linejoin="round"/>';
+  s+='<circle cx="'+X(ws.length-1)+'" cy="'+Y(last.kg)+'" r="5" fill="var(--acc)"/><text x="'+pl+'" y="'+(H-5)+'" font-size="11" fill="var(--mut)">'+trDate(ws[0].d)+'</text><text x="'+(W-pr)+'" y="'+(H-5)+'" text-anchor="end" font-size="11" fill="var(--mut)">'+trDate(last.d)+'</text>';
+  return s+'</svg>';
+}
+function vIlerleme(){
+  const p=P(),c=calc(p),first=p.weights.length?p.weights[0].kg:p.w,diff=p.w-first;
+  let h='<div><h2>İlerleme</h2></div><section class="tiles"><div class="tile"><b>'+p.w.toFixed(1)+'</b><span>güncel kilo (kg)</span></div><div class="tile"><b>'+(diff>0?'+':'')+diff.toFixed(1)+'</b><span>başlangıçtan fark (kg)</span></div><div class="tile"><b>'+c.bmi.toFixed(1)+'</b><span>vücut kitle indeksi · '+c.cat+'</span></div><div class="tile"><b>'+(c.weeks||'–')+'</b><span>hedefe tahmini hafta</span></div></section>';
+  h+='<section class="card"><h3>Tartı kaydı</h3><div class="row"><label class="f grow" for="wkg">Kilo (kg)<input id="wkg" type="number" inputmode="decimal" step="0.1" placeholder="'+p.w+'"></label><label class="f grow" for="wbel">Bel (cm, isteğe bağlı)<input id="wbel" type="number" inputmode="decimal" step="0.5"></label></div><button class="btn sm" data-a="wadd">Kaydet</button>'+chart(p.weights,p.target)+
+    (p.weights.length?'<table>'+p.weights.slice(-5).reverse().map(x=>'<tr><td>'+trDate(x.d)+(x.bel?' · bel '+x.bel+' cm':'')+'</td><td>'+x.kg.toFixed(1)+' kg</td></tr>').join('')+'</table>':'')+'</section>';
+  {const tm=p.hist.reduce((a,x)=>a+x.min,0),tk=p.hist.reduce((a,x)=>a+(x.km||0),0),mo=iso().slice(0,7),pr=p.pr||{},ks=Object.keys(pr).filter(k=>EX[k]);
+  h+='<section class="card"><h3>Toplamlar</h3><div class="tiles"><div class="tile"><b>'+p.hist.length+'</b><span>antrenman</span></div><div class="tile"><b>'+(tm/60).toFixed(1).replace('.',',')+'</b><span>saat</span></div><div class="tile"><b>'+tk.toFixed(1).replace('.',',')+'</b><span>kayıtlı mesafe (km)</span></div><div class="tile"><b>'+p.hist.filter(x=>x.d.slice(0,7)===mo).length+'</b><span>bu ay antrenman</span></div></div></section>';
+  h+='<section class="card"><h3>Kişisel rekorlar</h3>'+(ks.length?'<table>'+ks.sort((a,b)=>pr[b].kg-pr[a].kg).map(k=>'<tr><td>'+esc(EX[k].n)+'<div class="xs mut">'+trDate(pr[k].d)+'</div></td><td>'+pr[k].kg+' kg</td></tr>').join('')+'</table>':'<p class="sm mut">Antrenman sırasında kullandığın kiloyu yaz; her hareketteki en yüksek ağırlığın burada tutulur.</p>')+'</section>'}
+  h+='<section class="card"><h3>Koşu ya da serbest antrenman ekle</h3><p class="sm mut">Salon dışında yaptığın koşu, yürüyüş ya da yüzmeyi buradan kaydet; haftalık antrenman sayına eklenir.</p><div class="grid2"><label class="f" for="ft">Tür<select id="ft"><option>Koşu</option><option>Yürüyüş</option><option>Yüzme</option><option>Bisiklet</option><option>Diğer</option></select></label><label class="f" for="fd">Tarih<input id="fd" type="date" value="'+iso()+'" max="'+iso()+'"></label><label class="f" for="fk">Mesafe (km)<input id="fk" type="number" inputmode="decimal" step="0.1" value="3"></label><label class="f" for="fm">Süre (dk)<input id="fm" type="number" inputmode="decimal" step="1" placeholder="örn. 20"></label></div><button class="btn sm" data-a="fadd">Kaydet</button></section>';
+  h+='<section class="card"><h3>Antrenman geçmişi</h3>'+(p.hist.length?'<table>'+p.hist.slice(-12).reverse().map(x=>'<tr><td><b>'+esc(x.t)+'</b><div class="xs mut">'+trDate(x.d)+' · '+(x.km?String(x.km).replace('.',',')+' km · tempo '+Math.floor(x.min/x.km)+':'+String(Math.floor(x.min/x.km%1*60)).padStart(2,'0')+' /km':x.sets?x.sets+' set':'koşu')+' · yaklaşık '+x.kcal+' kcal</div></td><td>'+x.min+' dk</td></tr>').join('')+'</table>':'<p class="sm mut">Henüz kayıt yok. İlk antrenmanı Bugün sekmesinden başlat.</p>')+'</section>';
+  return h;
+}
+function vProfil(){
+  const p=P(),ok=ready(p),c=ok?calc(p):null;
+  const sel=(id,l,opts,v)=>'<label class="f" for="pf_'+id+'">'+l+'<select id="pf_'+id+'" data-c="pf" data-v="'+id+'">'+opts.map(o=>'<option value="'+o[0]+'"'+(String(o[0])===String(v)?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></label>';
+  const num=(id,l,v,st)=>'<label class="f" for="pf_'+id+'">'+l+'<input id="pf_'+id+'" type="number" inputmode="decimal" step="'+(st||1)+'" value="'+(v==null?'':v)+'" data-c="pf" data-v="'+id+'"></label>';
+  let h=ok?'<div><h2>Profil ve hedef</h2><p class="sm mut">Buradaki bilgiler programı, kaloriyi ve diyet listesini belirler.</p></div>':'<div><h2>Önce seni tanıyalım</h2><p class="sm mut">Yaşını, boyunu, kilonu ve hedef kilonu gir. Antrenman programın, günlük kalorin ve diyet listen bu ölçülere göre hazırlanır.</p></div>';
+  h+='<section class="card"><label class="f" for="pf_name">Ad<input id="pf_name" value="'+esc(p.name)+'" data-c="pf" data-v="name" maxlength="24"></label><div class="grid2">'+sel('sex','Cinsiyet',[['k','Kadın'],['e','Erkek']],p.sex)+num('age','Yaş',p.age)+num('h','Boy (cm)',p.h)+num('w','Kilo (kg)',p.w,0.1)+num('target','Hedef kilo (kg)',p.target,0.5)+sel('goal','Hedef',[['oto','Az yağ, çok kas (VKİ ile)'],['zay','Zorlu zayıflama'],['kas','Kilo ve kas alma'],['form','Form koruma']],p.goal)+sel('level','Seviye',[['b','Yeni başlayan'],['i','Orta'],['a','İleri']],p.level)+sel('days','Haftada kaç gün',[[3,'3 gün'],[4,'4 gün'],[5,'5 gün'],[6,'6 gün']],p.days)+'</div></section>';
+  h+='<section class="card"><h3>Yemediklerim ve alerjilerim</h3><p class="sm mut">Yemediğin ya da alerjin olan besinleri seç; diyet listesinde yerlerine uygun alternatif konur.</p><div class="row wrap">'+Object.keys(NO).map(k=>'<button class="chip'+((p.no||[]).indexOf(k)>=0?' on':'')+'" data-a="no" data-v="'+k+'">'+NO[k][0]+'</button>').join('')+'</div><p class="xs mut">Ciddi bir alerjin ya da çölyak hastalığın varsa listeyi doktorun ya da diyetisyeninle kontrol et; hazır yemeklerin ve paketli ürünlerin içeriğini mutlaka oku.</p></section>';
+  if(!ok)return h+'<div class="note info">Yaş, boy, kilo ve hedef kiloyu girince program ve diyet listesi kendiliğinden açılır.</div>';
+  h+='<section class="card"><h3>Hesaplanan değerler</h3><table><tr><td>Vücut kitle indeksi</td><td>'+c.bmi.toFixed(1)+' · '+c.cat+'</td></tr><tr><td>Bazal metabolizma</td><td>'+c.bmr+' kcal</td></tr><tr><td>Günlük harcama</td><td>'+c.tdee+' kcal</td></tr><tr><td>Günlük hedef</td><td>'+c.kcal+' kcal</td></tr>'+(c.loss>0.05?'<tr><td>Beklenen haftalık kayıp</td><td>'+c.loss.toFixed(1).replace('.',',')+' kg</td></tr>':'')+(p.goal==='oto'?'<tr><td>VKİ değerine göre plan</td><td>'+{zay:'Önce yağ kaybı',kes:'Hedef kiloya kadar sıkı yağ yakımı',rek:'Yağ yak, kas yap',kas:'Yağsız kas kazanımı',form:'Hedefte, formu koru'}[G(p)]+'</td></tr>':'')+'<tr><td>Havuz günleri</td><td>'+POOL[p.sex].map(i=>DS[i]).join(', ')+'</td></tr></table></section>';
+  h+='<section class="card"><h3>Dönem</h3><p class="sm mut">Başlangıç '+trDate(p.start)+'. Antrenmanda '+weekOf(p)+'. tur, '+((p.seq||0)%cycle(p).length+1)+'. antrenman; diyette '+(dietIdx(p)+1)+'. gün.</p><button class="btn sm ghost" data-a="restart">'+(ui.confirm==='rs'?'Emin misin? Tekrar dokun':'Dönemi bugünden başlat')+'</button></section>';
+  h+='<section class="card"><h3>Yedekleme</h3><p class="sm mut">Kayıtların bu telefonda durur. Telefon değiştirmeden ya da uygulamayı silmeden önce yedek kodunu oluşturup Notlar uygulamasına ya da kendine mesaj olarak sakla.</p><textarea id="bk" rows="3" aria-label="Yedek kodu" placeholder="Yedek kodu burada görünür ya da buraya yapıştırılır" style="width:100%;font:13px/1.3 monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:8px">'+esc(ui.bk||'')+'</textarea><div class="row"><button class="btn sm ghost grow" data-a="bkOut">Yedek kodu oluştur</button><button class="btn sm ghost grow" data-a="bkIn">'+(ui.confirm==='bk'?'Mevcut kayıtlar silinsin mi? Tekrar dokun':'Yedekten geri yükle')+'</button></div></section>';
+  return h;
+}
+const mmss=l=>Math.floor(l/60)+':'+String(Math.floor(l%60)).padStart(2,'0');
+function vKosu(p,r){
+  if(!ui.kr)ui.kr={i:0,left:r.segs[0][1],on:false};
+  const k=ui.kr,done=k.i>=r.segs.length,s=r.segs[Math.min(k.i,r.segs.length-1)];
+  let h='<div><div class="xs mut">Koşu programı · '+(Math.floor(r.ri/3)+1)+'. hafta</div><h2>'+esc(r.title)+'</h2></div>';
+  h+='<section class="card hero" style="align-items:center;text-align:center"><div class="sm mut">'+(done?'Tamamlandı':(k.i+1)+' / '+r.segs.length)+'</div><h1>'+(done?'Bitti':s[0])+'</h1><div id="krT" style="font:700 64px/1 var(--fd);font-variant-numeric:tabular-nums">'+mmss(done?0:Math.ceil(k.on?(k.end-Date.now())/1000:k.left))+'</div><div class="sm mut">'+(done?'Mesafeni yazıp kaydet.':s[2])+'</div><div class="row" style="width:100%"><button class="btn grow" data-a="krGo">'+(k.on?'Duraklat':'Başlat')+'</button><button class="btn ghost" style="color:inherit" data-a="krNext">Sonraki</button></div></section>';
+  h+='<section class="card"><h3>Bölümler</h3>'+r.segs.map((x,i)=>'<div class="row sp sm"'+(i===k.i?' style="font-weight:600"':i<k.i?' style="opacity:.5"':'')+'><span>'+(i+1)+'. '+x[0]+'</span><span>'+mmss(x[1])+'</span></div>').join('')+'</section>';
+  h+='<section class="card"><label class="f" for="krKm">Koştuğun mesafe (km, isteğe bağlı)<input id="krKm" type="number" inputmode="decimal" step="0.1"></label><button class="btn blk" data-a="krEnd">Koşuyu bitir ve kaydet</button><button class="btn ghost blk sm" data-a="cancel">'+(ui.confirm==='cx'?'Kaydetmeden çıkılsın mı? Tekrar dokun':'Vazgeç')+'</button><p class="xs mut">Sayaç çalışırken ekranı açık tut. Bölüm değişince sesli uyarı gelir.</p></section>';
+  return h;
+}
+let krInt=0,AC=null;
+function beep(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=880;o.connect(g);g.connect(AC.destination);g.gain.value=.25;o.start();o.stop(AC.currentTime+.35)}catch(e){}}
+function krStep(k,r,now){k.i++;if(k.i>=r.segs.length){k.on=false;k.left=0;clearInterval(krInt)}else{k.left=r.segs[k.i][1];k.end=(now?Date.now():k.end)+k.left*1000}}
+function krTick(){const k=ui.kr,p=P(),r=p&&p.run;if(!k||!k.on||!r||!r.segs){clearInterval(krInt);return}const l=(k.end-Date.now())/1000;
+  if(l<=0){krStep(k,r,false);beep();try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}if(ui.tab==='run')render();return}
+  const el=$('#krT');if(el)el.textContent=mmss(Math.ceil(l))}
+function vRun(){
+  const p=P(),r=p.run;if(!r){ui.tab='bugun';return vBugun()}if(r.segs)return vKosu(p,r);
+  let tot=0,dn=0;r.it.forEach(o=>{tot+=o.done.length;dn+=o.done.filter(Boolean).length});
+  let h='<div class="row sp"><div class="grow"><div class="xs mut">Antrenman sürüyor · '+Math.max(1,Math.round((Date.now()-r.t0)/6e4))+' dk</div><h2>'+esc(r.title)+'</h2></div><span class="dose">'+dn+' / '+tot+'</span></div><div class="bar"><i style="width:'+(tot?dn/tot*100:0)+'%;background:var(--good)"></i></div>';
+  r.it.forEach((o,i)=>{const e=EX[o.x];if(!e)return;
+    h+='<section class="card"><div class="row"><button class="thumb" data-a="ex" data-v="'+o.x+'" aria-label="'+esc(e.n)+' nasıl yapılır">'+art(e.art,true)+'</button><div class="grow"><div class="nm" style="font-weight:600">'+esc(e.n)+'</div><div class="xs mut">'+(o.m?o.m+' dk'+(o.n?' · '+esc(o.n):''):o.s+' × '+esc(o.r)+' · dinlenme '+(o.rest||60)+' sn')+'</div></div>'+
+      (o.m?'':/sn/.test(o.r)?'<button class="btn sm ghost" data-a="hold" data-v="'+i+'">'+(parseInt(o.r)||30)+' sn başlat</button>':'<label class="f" for="kg'+i+'" style="width:70px">kg<input class="mini" id="kg'+i+'" type="number" inputmode="decimal" step="0.5" value="'+(p.kg[o.x]||'')+'" data-c="kg" data-v="'+o.x+'" style="width:70px"></label>')+'</div>'+
+      (o.m?'<div class="row"><button class="btn sm ghost grow" data-a="timer" data-v="'+i+'">Süreyi başlat</button><button class="btn sm grow'+(o.done[0]?'':' ghost')+'" data-a="set" data-v="'+i+'-0">'+(o.done[0]?'Tamamlandı ✓':'Tamamla')+'</button></div>'
+        :'<div class="sets">'+o.done.map((d,j)=>'<button class="set'+(d?' on':'')+'" data-a="set" data-v="'+i+'-'+j+'" aria-label="'+(j+1)+'. set">'+(j+1)+'</button>').join('')+'</div>')+'</section>'});
+  h+='<button class="btn blk" data-a="finish">Antrenmanı bitir ve kaydet</button><button class="btn ghost blk sm" data-a="cancel">'+(ui.confirm==='cx'?'Kaydetmeden çıkılsın mı? Tekrar dokun':'Vazgeç')+'</button>';
+  return h;
+}
+const TABS=[['bugun','Bugün','<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>'],['program','Program','<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>'],['hareket','Hareket','<path d="M3 12h18M6 8v8M18 8v8M3.5 10v4M20.5 10v4"/>'],['beslenme','Beslenme','<path d="M12 8c-3-2-7 0-7 5s3 8 7 7c4 1 7-2 7-7s-4-7-7-5zM12 8c0-2 1-4 3-5"/>'],['ilerleme','İlerleme','<path d="M4 19h16M5 15l4-5 4 3 6-8"/>'],['profil','Profil','<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/>']];
+const VIEWS={bugun:vBugun,program:vProgram,hareket:vHareket,beslenme:vBeslenme,ilerleme:vIlerleme,profil:vProfil,run:vRun};
+let lastTab='';
+function render(){
+  if(state.active>=state.profiles.length)state.active=0;
+  state.profiles.forEach(p=>{if(p.w0==null&&p.w>0)p.w0=p.weights&&p.weights.length?p.weights[0].kg:p.w});
+  state.profiles.forEach(p=>{if(p.sex==='e'&&!p.gm){p.gm=1;if(p.goal==='zay')p.goal='oto'}});
+  state.profiles.forEach(p=>{if(p.dofs==null){p.dofs=Math.floor(Math.random()*60);try{localStorage.setItem('gucdefteri',JSON.stringify(state))}catch(e){}}});
+  const m=$('#main'),st=m.scrollTop,tab=ui.tab;
+  m.innerHTML=(!ready(P())&&tab!=='hareket'?vProfil:(VIEWS[tab]||vBugun))();
+  m.scrollTop=lastTab===ui.tab?st:0;lastTab=ui.tab;
+  $('#nav').innerHTML=TABS.map(t=>'<button class="'+((ui.tab===t[0]||(ui.tab==='run'&&t[0]==='bugun'))?'on':'')+'" data-a="tab" data-v="'+t[0]+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+t[2]+'</svg>'+t[1]+'</button>').join('');
+  const sh=$('#sheet');
+  if(ui.sheet){sh.classList.add('on');
+    if(ui.sheet.t==='rcp'){$('#sheetIn').innerHTML=rcpHtml(ui.sheet.d,ui.sheet.m)}else if(ui.sheet.t==='ex'){const e=EX[ui.sheet.id];
+      $('#sheetIn').innerHTML='<div class="row sp"><div><div class="xs mut">'+e.g+'</div><h2>'+esc(e.n)+'</h2></div><button class="del" data-a="closeSheet" data-v="x" aria-label="Kapat">×</button></div><div class="big">'+art(e.art,true)+'</div><h3>Nasıl yapılır</h3><ol class="list">'+e.h.map(x=>'<li>'+x+'</li>').join('')+'</ol><h3>Nelere dikkat etmeli</h3><ul class="list"><li>'+e.t+'</li>'+(CARE[e.g]||[]).map(x=>'<li>'+x+'</li>').join('')+'</ul><div class="note info">'+BREATH(e.g)+'</div>'}
+    else{$('#sheetIn').innerHTML='<div class="row sp"><h2>Hareket seç</h2><button class="del" data-a="closeSheet" data-v="x" aria-label="Kapat">×</button></div><div class="scroller">'+GROUPS.map(g=>'<button class="chip'+(g===ui.pf?' on':'')+'" data-a="pfilter" data-v="'+g+'">'+g+'</button>').join('')+'</div><div>'+Object.keys(EX).filter(k=>ui.pf==='Tümü'||EX[k].g===ui.pf).map(k=>'<div class="ex" data-a="picked" data-v="'+k+'" style="cursor:pointer"><span class="thumb">'+art(EX[k].art)+'</span><div class="grow"><div class="nm">'+esc(EX[k].n)+'</div><div class="xs mut">'+EX[k].g+'</div></div><span class="chip">Ekle</span></div>').join('')+'</div>'}
+  }else sh.classList.remove('on');
+}
+
+/* ---------- dinlenme / süre sayacı ---------- */
+let restInt=0;
+function startRest(sec,label){
+  ui.rest={end:Date.now()+sec*1000};$('#restLbl').textContent=label;$('#rest').classList.add('on');
+  clearInterval(restInt);
+  const tick=()=>{const l=Math.max(0,Math.ceil((ui.rest.end-Date.now())/1000));$('#restT').textContent=Math.floor(l/60)+':'+String(l%60).padStart(2,'0');
+    if(l<=0){stopRest();try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}};
+  tick();restInt=setInterval(tick,250);
+}
+function stopRest(){clearInterval(restInt);ui.rest=null;$('#rest').classList.remove('on')}
+
+/* ---------- eylemler ---------- */
+function twice(key){if(ui.confirm===key){ui.confirm='';return true}ui.confirm=key;render();return false}
+const ACT={
+  tab(v){ui.tab=v;ui.week=0;ui.dday=-1;ui.pday=-1},
+  who(v){state.active=+v;stopRest();if(ui.tab==='run')ui.tab='bugun';save()},
+  mode(v){P().mode=v;save()},
+  week(v){ui.week=+v},pday(v){ui.pday=ui.pday===+v?9:+v},
+  dweek(v){ui.dday=+v*7},dday(v){ui.dday=+v},
+  filter(v){ui.filter=v},pfilter(v){ui.pf=v},
+  ex(v){ui.sheet={t:'ex',id:v}},
+  closeSheet(v,el,e){if(v||e.target.id==='sheet')ui.sheet=null;else return false},
+  pick(v){ui.sheet={t:'pick',day:+v}},
+  picked(v){const d=P().custom[ui.sheet.day];if(d)d.it.push(['Kardiyo','Havuz','Toparlanma'].indexOf(EX[v].g)>=0?C(v,10):S(v,3,'12'));ui.sheet=null;save()},
+  cadd(){const p=P();p.custom.push({name:(p.custom.length+1)+'. Gün',it:[]});save()},
+  cdel(v){if(!twice('cd'+v))return false;P().custom.splice(+v,1);save()},
+  cidel(v){const a=v.split('-');P().custom[+a[0]].it.splice(+a[1],1);save()},
+  start(v){const p=P();let title,items,ci=-1,si=-1;
+    if(v==='today'){if(p.mode==='custom'&&p.custom.length){ci=p.next%p.custom.length}else{const cy=plan(p,weekOf(p));si=p.seq||0;const d=cy[si%cy.length];title=d.title;items=d.it}}
+    else if(v[0]==='d'){const w=ui.week||weekOf(p),cy=plan(p,w),i=+v.slice(1),d=cy[i],L=cy.length*4;si=Math.floor((p.seq||0)/L)*L+(w-1)*cy.length+i;title=d.title;items=d.it}
+    else ci=+v.slice(1);
+    if(ci>=0){title=p.custom[ci].name;items=p.custom[ci].it}
+    if(!items||!items.length)return false;
+    p.run={title,ci,si,t0:Date.now(),it:items.map(o=>Object.assign({},o,{done:o.m?[0]:Array(o.s).fill(0)}))};ui.tab='run';save()},
+  set(v){const a=v.split('-'),o=P().run.it[+a[0]];o.done[+a[1]]=o.done[+a[1]]?0:1;
+    if(o.done[+a[1]]&&!o.m)startRest(o.rest||60,'Dinlenme');save()},
+  timer(v){const o=P().run.it[+v];startRest(o.m*60,EX[o.x].n);return false},
+  restSkip(){stopRest();return false},
+  finish(){const p=P(),r=p.run;let sets=0;r.it.forEach(o=>{if(!o.m)sets+=o.done.filter(Boolean).length});
+    const min=Math.max(1,Math.round((Date.now()-r.t0)/6e4)),est=dur(r.it.filter(o=>o.done.some(Boolean)).map(o=>o.m?o:Object.assign({},o,{s:o.done.filter(Boolean).length})));
+    const m=min<5?est:min;
+    p.pr=p.pr||{};r.it.forEach(o=>{const kg=p.kg[o.x];if(!o.m&&kg>0&&o.done.some(Boolean)&&(!p.pr[o.x]||kg>p.pr[o.x].kg))p.pr[o.x]={kg,d:iso()}});p.hist.push({d:iso(),t:r.title,sets,min:m,kcal:Math.round(m*p.w*0.1)});
+    if(r.ci>=0&&p.custom.length)p.next=(r.ci+1)%p.custom.length;if(r.si>=0)p.seq=r.si+1;
+    p.run=null;stopRest();ui.tab='ilerleme';save()},
+  cancel(){if(!twice('cx'))return false;P().run=null;stopRest();ui.tab='bugun';save()},
+  water(v){const p=P(),k=iso();p.water={[k]:Math.max(0,(p.water[k]||0)+ +v)};save()},
+  meal(v){const a=v.split('-'),p=P();p.meals[a[0]]=p.meals[a[0]]||[];p.meals[a[0]][+a[1]]=p.meals[a[0]][+a[1]]?0:1;save()},
+  wadd(){const kg=parseFloat($('#wkg').value),bel=parseFloat($('#wbel').value),p=P();if(!(kg>30&&kg<300))return false;
+    const rec={d:iso(),kg};if(bel>0)rec.bel=bel;
+    const i=p.weights.findIndex(x=>x.d===rec.d);if(i>=0)p.weights[i]=rec;else p.weights.push(rec);p.w=kg;p.ex=false;save()},
+  fadd(){const t=$('#ft').value,km=parseFloat($('#fk').value)||0,min=Math.round(parseFloat($('#fm').value)),d=$('#fd').value||iso(),p=P();if(!(min>0&&min<600)){$('#fm').focus();return false}if(km<0||km>200||d>iso())return false;const met={'Koşu':9.5,'Yürüyüş':4,'Yüzme':7,'Bisiklet':6.5,'Diğer':5}[t]||5;const rec={d,t,sets:0,min,kcal:Math.round(t==='Koşu'&&km?p.w*km:met*p.w*min/60)};if(km>0)rec.km=km;p.hist.push(rec);p.hist.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);save()},
+  rstart(v){const p=P(),r=RUNP[+v];if(!r||p.run)return false;p.run={title:'Koşu: '+r[0],ri:+v,t0:Date.now(),segs:r[1],it:[]};ui.kr={i:0,left:r[1][0][1],on:false};ui.tab='run';save()},
+  krGo(){const k=ui.kr,r=P().run;if(!k||!r||!r.segs||k.i>=r.segs.length)return false;clearInterval(krInt);if(k.on){k.left=Math.max(0,(k.end-Date.now())/1000);k.on=false}else{k.end=Date.now()+k.left*1000;k.on=true;beep();try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}krInt=setInterval(krTick,250)}},
+  krNext(){const k=ui.kr,r=P().run;if(!k||!r||!r.segs||k.i>=r.segs.length)return false;krStep(k,r,true)},
+  krEnd(){const p=P(),r=p.run;if(!r||!r.segs)return false;const km=parseFloat($('#krKm').value)||0,min=Math.max(1,Math.round((Date.now()-r.t0)/6e4)),m=min<5?runMin(r.segs):min,rec={d:iso(),t:r.title,sets:0,min:m,kcal:Math.round(km>0?p.w*km:8*p.w*m/60)};if(km>0&&km<100)rec.km=km;p.hist.push(rec);p.rseq=Math.max(p.rseq||0,r.ri+1);p.run=null;ui.kr=null;clearInterval(krInt);ui.tab='ilerleme';save()},
+  bkOut(){ui.bk=JSON.stringify(state);try{navigator.clipboard.writeText(ui.bk).catch(()=>{})}catch(e){}},
+  bkIn(){const el=$('#bk'),v=el?el.value.trim():'';if(v)ui.bk=v;if(!ui.bk)return false;if(!twice('bk'))return false;try{const s=JSON.parse(ui.bk);if(!s||!s.profiles||!s.profiles.length)throw 0;state=s;if(state.active>=state.profiles.length)state.active=0;ui.bk='';save()}catch(e){ui.bk=''}},
+  hold(v){const o=P().run.it[+v];startRest(parseInt(o.r)||30,EX[o.x].n);return false},
+  diet(v){const p=P();if(!DM[v]||p.diet===v)return false;p.diet=v;p.meals={};save()},
+  no(v){const p=P();if(!NO[v])return false;p.no=p.no||[];const i=p.no.indexOf(v);if(i>=0)p.no.splice(i,1);else p.no.push(v);save()},
+  kali(){P().custom.push({name:'Kalistenik 1: itme ve bacak',it:[S('jj',3,'40 sn'),S('fpu',4,'8-12'),S('pike',3,'8'),S('bdip',3,'10'),S('bsq',4,'15'),S('lu',3,'10 / bacak'),S('pl',3,'40 sn'),S('hol',3,'20 sn')]},{name:'Kalistenik 2: çekme ve karın',it:[C('rowm',5),S('irow',4,'10'),S('pullup',3,'maks.'),S('chin',3,'maks.'),S('sup',3,'12'),S('hkr',3,'10'),S('lg',3,'12'),S('splank',3,'30 sn')]},{name:'Kalistenik 3: tüm vücut',it:[S('burp',3,'10'),S('jsq',3,'12'),S('dpu',3,'8'),S('irow',3,'12'),S('wall',3,'40 sn'),S('mc',3,'30 sn'),S('lsit',3,'10 sn'),S('ht',3,'15')]});save()},
+  swap(v){const a=v.split('-'),p=P(),k=(dietMeth()==='if'?['l','sa','d','t']:['b','sa','l','sb','d','t'])[+a[1]];if(!k)return false;p.swap=p.swap||{};const o=p.swap[a[0]]=p.swap[a[0]]||{};o[k]=(o[k]||0)+1;if(p.meals[a[0]])p.meals[a[0]][+a[1]]=0;save()},
+  rcp(v){const a=v.split('-');ui.sheet={t:'rcp',d:+a[0],m:+a[1]}},
+  restart(){if(!twice('rs'))return false;const p=P();p.start=iso();p.meals={};p.swap={};p.seq=0;save()},
+  padd(){state.profiles.push(mk('Yeni profil','k',30,165,70,62));state.active=state.profiles.length-1;save()},
+  pdel(){if(!twice('pd'))return false;state.profiles.splice(state.active,1);state.active=0;save()}
+};
+const CH={
+  pf(val,el){const p=P(),k=el.dataset.v;
+    if(k==='name')p.name=val.trim().slice(0,24)||'Profil';
+    else if(k==='sex'||k==='goal'||k==='level')p[k]=val;
+    else{const n=parseFloat(val),lim={age:[14,90],h:[130,220],w:[35,250],target:[35,250],days:[3,6]}[k];if(!(n>=lim[0]&&n<=lim[1]))return render();p[k]=n}
+    if(!p.target&&p.h>0)p.target=Math.round(22*p.h*p.h/1e4);p.ex=false;save()},
+  cname(val,el){P().custom[+el.dataset.v].name=val.trim().slice(0,30)||'Gün';save()},
+  cm(val,el){const a=el.dataset.v.split('-');P().custom[+a[0]].it[+a[1]].m=Math.min(180,Math.max(1,parseInt(val)||10));save()},
+  cs(val,el){const a=el.dataset.v.split('-');P().custom[+a[0]].it[+a[1]].s=Math.min(10,Math.max(1,parseInt(val)||3));save()},
+  cr(val,el){const a=el.dataset.v.split('-');P().custom[+a[0]].it[+a[1]].r=val.trim().slice(0,14)||'12';save()},
+  kg(val,el){const n=parseFloat(val);if(n>0)P().kg[el.dataset.v]=n;else delete P().kg[el.dataset.v];save();return false}
+};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a;
+  if(!ACT[a])return;
+  if(a!=='closeSheet'&&el.id!=='sheet')e.stopPropagation();
+  const keep=ui.confirm;
+  if(ACT[a](el.dataset.v,el,e)===false)return;
+  if(ui.confirm===keep)ui.confirm='';
+  render()});
+document.addEventListener('change',e=>{const el=e.target.closest('[data-c]');if(!el||!CH[el.dataset.c])return;if(CH[el.dataset.c](el.value,el)!==false)render()});
+render();initCloud(0);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+</script>
+</body>
+</html>
