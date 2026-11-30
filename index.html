@@ -504,6 +504,8 @@ const SUB={bal:['tav','hin','dana','yum','bak'],som:['tavb','tav','dana','yum','
  cev:['zey'],bad:['zey'],fnd:['zey'],fst:['pekm'],
  bak:['tavs','etsote','yum','seb'],mer:['corb','yayla'],ymer:['tavs','etsote','kab'],nohs:['pat','bul'],hum:['syog','byog','zey'],lebl:['grv','prt']};
 CARB.push('gek','gyul');
+F.yes=['Salatalık ve yeşillik','serbest',20,1,1,1];NO.domates=['Domates',['dom'],'Domates, salça ve domates sosu çıkarıldı; tarifler domatessiz yazıldı. Ketçap, ezme, hazır sos ve çorbalarda da olabilir; dışarıda yerken sor.'];SUB.dom=['yes'];
+const noDom=()=>((P()||{}).no||[]).indexOf('domates')>=0;
 const exG=k=>{const p=P(),no=(p&&p.no)||[];return no.find(g=>NO[g]&&NO[g][1].indexOf(k)>=0)};
 function subs(list){const out=[];let fish=false;
   list.forEach(([k,a])=>{const g=exG(k);if(!g){out.push([k,a]);return}if(g==='balik')fish=true;
@@ -536,10 +538,10 @@ function dietDay(target,i){
   const meals=slots.map(s=>{let mk=0;
     const items=s[1].map(([k,a,nt])=>{const f=F[k];const amt=f[5]?a:lc&&CARB.indexOf(k)>=0?half(f,a):Math.max(f[4],Math.round(a*(PROT.indexOf(k)>=0?pm:m)/f[4])*f[4]);
       mk+=amt*f[2];tk+=amt*f[2];tp+=amt*f[3];return {k,n:f[0],amt,u:f[1],nt}});
-    return {name:s[0],sub:s[2]||'',items,kcal:Math.round(mk)}});
+    return {name:s[0],sub:(noDom()&&s[2]==='Menemen'?'Biberli yumurta':s[2])||'',items,kcal:Math.round(mk)}});
   return {meals,kcal:Math.round(tk),prot:Math.round(tp)};
 }
-const GR={yum:[50,'g'],ek:[25,'g'],zey:[4,'g'],zy:[5,'ml'],cev:[4,'g'],bad:[1.2,'g'],muz:[100,'g'],elm:[150,'g'],mey:[120,'g'],mer:[250,'ml'],seb:[200,'g'],sal:[200,'g'],cac:[200,'g'],ayr:[200,'ml'],dom:[150,'g'],izs:[150,'g']};
+const GR={yum:[50,'g'],ek:[25,'g'],zey:[4,'g'],zy:[5,'ml'],cev:[4,'g'],bad:[1.2,'g'],muz:[100,'g'],elm:[150,'g'],mey:[120,'g'],mer:[250,'ml'],seb:[200,'g'],sal:[200,'g'],cac:[200,'g'],ayr:[200,'ml'],dom:[150,'g'],yes:[150,'g'],izs:[150,'g']};
 Object.assign(GR,{gek:[30,'g'],pekm:[7,'g'],keten:[5,'g'],soda:[200,'ml'],fst:[8,'g'],man:[100,'g'],pek:[20,'g'],karn:[200,'g'],ispn:[250,'g'],kab:[250,'g'],corb:[250,'ml'],ezo:[250,'ml'],yayla:[250,'ml'],hav:[150,'g'],hum:[15,'g'],kuruk:[7,'g'],fnd:[1.4,'g'],prt:[150,'g'],grv:[5,'g'],bitter:[10,'g']});
 Object.assign(GR,{tsut:[150,'g'],tmuh:[150,'g'],tpud:[150,'g'],tmuz:[50,'g'],tkak:[150,'g'],tbal:[150,'g'],tdon:[120,'g'],tsup:[40,'g']});
 Object.assign(GR,{tayva:[150,'g'],tmus:[150,'g'],tcil:[150,'g'],thav:[45,'g'],tbrw:[60,'g'],tkay:[50,'g'],tpan:[90,'g'],tcmp:[200,'g']});
@@ -609,6 +611,18 @@ const RB={
  'Kefirli gece yulafı':['Yulafı kefirle kavanozda karıştır.','Gece boyunca buzdolabında beklet; sabah meyve ve fındık ekle.'],
  'Yumurtalı kahvaltı':['Yumurtaları haşla ya da yağsız tavada pişir.','Peynir, ekmek ve bol yeşillikle ye.']
 };
+const RCPD={bul:[0,'1 ölçü bulgura 2 ölçü sıcak su koy; salça ve domates ekleme, istersen ince doğranmış biber ve soğan kat.'],
+ mak:[1,'Süz; sarımsak, fesleğen ve listedeki zeytinyağıyla karıştır. Domates sosu kullanma.'],
+ bak:[1,'Soğan, biber ve kimyonla az yağda, salçasız ve domatessiz 20-25 dakika pişir; renk için tatlı toz biber kullanabilirsin.'],
+ seb:[0,'Taze fasulye, kabak ya da bezelyeyi soğan ve havuçla tencereye al; domates koyma.'],
+ sal:[0,'Marul, salatalık, havuç ve yeşillikleri doğra; domates koyma.'],
+ ymer:[1,'Soğan ve havuçla, salçasız, taze suda 25-30 dakika pişir; kimyon ve tatlı toz biberle tatlandır.'],
+ tavs:[1,'Biber, soğan ve mantarı ekle; tuz ve kekikle 10 dakika pişir. Domates koyma.'],
+ etsote:[1,'Soğan ve biberi ekle, domates koyma; kısık ateşte et yumuşayana kadar 30-40 dakika pişir.'],
+ kab:[0,'Sebzeyi doğra; soğan ve sarımsakla tencereye al, domates koyma.'],
+ ezo:[1,'Salça yerine tatlı toz biber, nane ve limon ekle; 5 dakika daha kaynat.'],
+ tavb:[0,'Butların derisini ayır; yoğurt, sarımsak, kekik ve tatlı toz biberle, salçasız 30 dakika marine et.']};
+const rc=k=>{const a=RCP[k],d=RCPD[k];if(!noDom()||!d)return a;const b=a.slice();b[d[0]]=d[1];return b};
 function rcpHtml(d,mi){
   const p=P(),m=dietDay(calc(p).kcal,d).meals[mi];if(!m)return '';
   const ol=a=>'<ol class="list">'+a.map(x=>'<li>'+x+'</li>').join('')+'</ol>';
@@ -617,7 +631,7 @@ function rcpHtml(d,mi){
   const seen={},it=m.items.filter(x=>RCP[x.k]&&!seen[x.k]&&(seen[x.k]=1));
   const lk=n=>'<a class="xs" style="color:var(--pool);font-weight:600" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query='+encodeURIComponent(n.replace(/ \(.*?\)/g,'')+' tarifi')+'">Videolu tarifini ara</a>';
   if(m.sub&&RB[m.sub]&&!m.items.some(x=>x.nt))h+=ol(RB[m.sub])+'<p>'+lk(m.sub)+'</p>';
-  else if(it.length)h+=it.map(x=>'<p><b>'+esc(x.n)+'</b> · '+lk(x.n)+'</p>'+ol(RCP[x.k])).join('');
+  else if(it.length)h+=it.map(x=>'<p><b>'+esc(x.n)+'</b> · '+lk(x.n)+'</p>'+ol(rc(x.k))).join('');
   else h+='<p class="sm mut">Bu öğün pişirme gerektirmiyor; malzemeleri ölçüp tabağa al.</p>';
   return h+'<div class="note info">Gramlar pişmiş ağırlıktır. Zeytinyağını listedeki miktarı geçmeden kullan; tuzu azalt, baharat ve limon serbest.</div>';
 }
