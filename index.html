@@ -793,14 +793,14 @@ function vRun(){
 }
 const TABS=[['bugun','Bugün','<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>'],['program','Program','<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>'],['hareket','Hareket','<path d="M3 12h18M6 8v8M18 8v8M3.5 10v4M20.5 10v4"/>'],['beslenme','Beslenme','<path d="M12 8c-3-2-7 0-7 5s3 8 7 7c4 1 7-2 7-7s-4-7-7-5zM12 8c0-2 1-4 3-5"/>'],['ilerleme','İlerleme','<path d="M4 19h16M5 15l4-5 4 3 6-8"/>'],['profil','Profil','<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/>']];
 const VIEWS={bugun:vBugun,program:vProgram,hareket:vHareket,beslenme:vBeslenme,ilerleme:vIlerleme,profil:vProfil,run:vRun};
-let lastTab='';
+let lastTab='';const MOVED=typeof location!=='undefined'&&location.hostname.indexOf('netlify.app')>=0;
 function render(){
   if(state.active>=state.profiles.length)state.active=0;
   state.profiles.forEach(p=>{if(p.w0==null&&p.w>0)p.w0=p.weights&&p.weights.length?p.weights[0].kg:p.w});
   state.profiles.forEach(p=>{if(p.sex==='e'&&!p.gm){p.gm=1;if(p.goal==='zay')p.goal='oto'}});
   state.profiles.forEach(p=>{if(p.dofs==null){p.dofs=Math.floor(Math.random()*60);try{localStorage.setItem('gucdefteri',JSON.stringify(state))}catch(e){}}});
   const m=$('#main'),st=m.scrollTop,tab=ui.tab;
-  m.innerHTML=(!ready(P())&&tab!=='hareket'?vProfil:(VIEWS[tab]||vBugun))();
+  m.innerHTML=(MOVED?'<div class="note"><b>Uygulama taşındı.</b> Yeni adres: <a href="https://ebrukuskilic.github.io/guc-defteri/" style="color:var(--pool);font-weight:600">ebrukuskilic.github.io/guc-defteri</a>. Bu eski adres artık güncellenmeyecek. Kayıtlarını taşımak için Profil sekmesindeki Yedekleme bölümünden yedek kodu oluşturup kopyala, yeni adresi aç ve aynı bölümde Yedekten geri yükle ile yapıştır; sonra yeni adresi ana ekrana ekle.</div>':'')+(!ready(P())&&tab!=='hareket'?vProfil:(VIEWS[tab]||vBugun))();
   m.scrollTop=lastTab===ui.tab?st:0;lastTab=ui.tab;
   $('#nav').innerHTML=TABS.map(t=>'<button class="'+((ui.tab===t[0]||(ui.tab==='run'&&t[0]==='bugun'))?'on':'')+'" data-a="tab" data-v="'+t[0]+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+t[2]+'</svg>'+t[1]+'</button>').join('');
   const sh=$('#sheet');
