@@ -397,6 +397,7 @@ Object.assign(TPL,{
 const WEEKNOTE=['','1. tur: uyum. Tekniği oturt; son 2 tekrarın zor geçtiği ağırlığı seç.','2. tur: her sette 1-2 tekrar ekle ya da ağırlığı bir kademe artır.','3. tur: ana hareketlerde 1 set fazla. Kardiyo aralıklarında hızı artır.','4. tur: zirve. Dinlenmeler 15 sn kısa, ağırlıklar en yüksek seviyede.'];
 const cycle=p=>{const drop=p.days>=6?[]:p.days==5?[4]:p.days==4?[4,3]:[4,3,5];return (p.sex==='e'?['A','B','C','D','E','F']:['WB','WA','C','WE','WD','WF']).filter((k,i)=>drop.indexOf(i)<0)};
 const STRX={'Bacak ve kalça':['eham','equad','ehip','eglu','ecalf'],'Göğüs, sırt, omuz':['echest','eshd','etri','elat','eneck'],'Tüm vücut':['eham','ehip','eglu','echest','eshd','elat','ecobra']};
+const expStr=a=>a.reduce((r,o)=>r.concat(o.x==='str'?(STRX[o.n]||STRX['Tüm vücut']).map(x=>({x,s:1,r:EX[x].side?'30 sn / taraf':'30 sn',rest:10,n:'Esneme'})):[o]),[]);
 function plan(p,week){
   const pd=POOL[p.sex].indexOf(dow())>=0,ag=p.age>=60?2:p.age>=45?1:0;
   return cycle(p).map((k,i)=>{
@@ -823,6 +824,7 @@ const VIEWS={bugun:vBugun,program:vProgram,hareket:vHareket,beslenme:vBeslenme,i
 let lastTab='';const MOVED=typeof location!=='undefined'&&location.hostname.indexOf('netlify.app')>=0;
 function render(){
   if(state.active>=state.profiles.length)state.active=0;
+  state.profiles.forEach(p=>{if(p.run&&p.run.it&&p.run.it.some(o=>o.x==='str'))p.run.it=expStr(p.run.it).map(o=>o.done?o:Object.assign(o,{done:[0]}))});
   state.profiles.forEach(p=>{if(p.w0==null&&p.w>0)p.w0=p.weights&&p.weights.length?p.weights[0].kg:p.w});
   state.profiles.forEach(p=>{if(p.sex==='e'&&!p.gm){p.gm=1;if(p.goal==='zay')p.goal='oto'}});
   state.profiles.forEach(p=>{if(p.dofs==null){p.dofs=Math.floor(Math.random()*60);try{localStorage.setItem('gucdefteri',JSON.stringify(state))}catch(e){}}});
@@ -833,7 +835,7 @@ function render(){
   const sh=$('#sheet');
   if(ui.sheet){sh.classList.add('on');
     if(ui.sheet.t==='rcp'){$('#sheetIn').innerHTML=rcpHtml(ui.sheet.d,ui.sheet.m)}else if(ui.sheet.t==='ex'){const e=EX[ui.sheet.id];
-      $('#sheetIn').innerHTML='<div class="row sp"><div><div class="xs mut">'+e.g+'</div><h2>'+esc(e.n)+'</h2></div><button class="del" data-a="closeSheet" data-v="x" aria-label="Kapat">×</button></div><div class="big">'+art(e.art,true)+'</div><h3>Nasıl yapılır</h3><ol class="list">'+e.h.map(x=>'<li>'+x+'</li>').join('')+'</ol><h3>Nelere dikkat etmeli</h3><ul class="list"><li>'+e.t+'</li>'+(CARE[e.g]||[]).map(x=>'<li>'+x+'</li>').join('')+'</ul><div class="note info">'+BREATH(e.g)+'</div>'}
+      $('#sheetIn').innerHTML='<div class="row sp"><div><div class="xs mut">'+e.g+'</div><h2>'+esc(e.n)+'</h2></div><button class="del" data-a="closeSheet" data-v="x" aria-label="Kapat">×</button></div><div class="big">'+art(e.art,true)+'</div><h3>Nasıl yapılır</h3><ol class="list">'+e.h.map(x=>'<li>'+x+'</li>').join('')+'</ol><h3>Nelere dikkat etmeli</h3><ul class="list"><li>'+e.t+'</li>'+(CARE[e.g]||[]).map(x=>'<li>'+x+'</li>').join('')+'</ul><div class="note info">'+BREATH(e.g)+'</div>'+(ui.sheet.id==='str'?'<h3>Esneme hareketleri</h3><div>'+Object.keys(EX).filter(k=>EX[k].g==='Esneme').map(k=>'<div class="ex" data-a="ex" data-v="'+k+'" style="cursor:pointer"><span class="thumb">'+art(EX[k].art,true)+'</span><div class="grow"><div class="nm">'+esc(EX[k].n)+'</div><div class="xs mut">Dokun, yapılışını gör</div></div></div>').join('')+'</div>':'')}
     else{$('#sheetIn').innerHTML='<div class="row sp"><h2>Hareket seç</h2><button class="del" data-a="closeSheet" data-v="x" aria-label="Kapat">×</button></div><div class="scroller">'+GROUPS.map(g=>'<button class="chip'+(g===ui.pf?' on':'')+'" data-a="pfilter" data-v="'+g+'">'+g+'</button>').join('')+'</div><div>'+Object.keys(EX).filter(k=>ui.pf==='Tümü'||EX[k].g===ui.pf).map(k=>'<div class="ex" data-a="picked" data-v="'+k+'" style="cursor:pointer"><span class="thumb">'+art(EX[k].art)+'</span><div class="grow"><div class="nm">'+esc(EX[k].n)+'</div><div class="xs mut">'+EX[k].g+'</div></div><span class="chip">Ekle</span></div>').join('')+'</div>'}
   }else sh.classList.remove('on');
 }
@@ -871,7 +873,7 @@ const ACT={
     else ci=+v.slice(1);
     if(ci>=0){title=p.custom[ci].name;items=p.custom[ci].it}
     if(!items||!items.length)return false;
-    ui.kr=null;p.run={title,ci,si,t0:Date.now(),it:items.map(o=>Object.assign({},o,{done:o.m?[0]:Array(o.s).fill(0)}))};ui.tab='run';save()},
+    ui.kr=null;p.run={title,ci,si,t0:Date.now(),it:expStr(items).map(o=>Object.assign({},o,{done:o.m?[0]:Array(o.s).fill(0)}))};ui.tab='run';save()},
   set(v){const a=v.split('-'),o=P().run.it[+a[0]];o.done[+a[1]]=o.done[+a[1]]?0:1;
     if(o.done[+a[1]]&&!o.m)startRest(o.rest||60,'Dinlenme');save()},
   timer(v){const o=P().run.it[+v];startRest(o.m*60,EX[o.x].n);return false},
