@@ -132,6 +132,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const DAYS=['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar'];
 const DS=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
 const POOL={k:[0,2,5],e:[1,3,6]};
+const PD=p=>p.pool==='yok'?[]:p.pool==='her'?[0,1,2,3,4,5,6]:POOL[p.sex];
 const iso=d=>{d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const dow=()=>(new Date().getDay()+6)%7;
 const daysSince=s=>Math.max(0,Math.round((new Date(iso()+'T12:00')-new Date(s+'T12:00'))/864e5));
@@ -399,7 +400,7 @@ const cycle=p=>{const drop=p.days>=6?[]:p.days==5?[4]:p.days==4?[4,3]:[4,3,5];re
 const STRX={'Bacak ve kalça':['eham','equad','ehip','eglu','ecalf'],'Göğüs, sırt, omuz':['echest','eshd','etri','elat','eneck'],'Tüm vücut':['eham','ehip','eglu','echest','eshd','elat','ecobra']};
 const expStr=a=>a.reduce((r,o)=>r.concat(o.x==='str'?(STRX[o.n]||STRX['Tüm vücut']).map(x=>({x,s:1,r:EX[x].side?'30 sn / taraf':'30 sn',rest:10,n:'Esneme'})):[o]),[]);
 function plan(p,week){
-  const pd=POOL[p.sex].indexOf(dow())>=0,ag=p.age>=60?2:p.age>=45?1:0;
+  const pd=PD(p).indexOf(dow())>=0,ag=p.age>=60?2:p.age>=45?1:0;
   return cycle(p).map((k,i)=>{
     const t=TPL[k];let n=0;
     const it=t.it.concat(pd?t.pool:t.land).map(o=>{o=Object.assign({},o);
@@ -683,7 +684,8 @@ function exRow(o,extra){
   return '<div class="ex"><button class="thumb" data-a="ex" data-v="'+o.x+'" aria-label="'+esc(e.n)+' nasıl yapılır">'+art(e.art,true)+'</button><div class="grow"><div class="nm">'+esc(e.n)+'</div><div class="xs mut">'+esc(o.n||(o.m?e.g:'Dinlenme '+(o.rest||60)+' sn'))+'</div></div><div class="dose">'+dose+'</div>'+(extra||'')+'</div>';
 }
 function poolCard(p){
-  const pl=POOL[p.sex],t=dow(),nx=[1,2,3,4,5,6,7].map(k=>(t+k)%7).find(d=>pl.indexOf(d)>=0);
+  const pl=PD(p),t=dow(),nx=[1,2,3,4,5,6,7].map(k=>(t+k)%7).find(d=>pl.indexOf(d)>=0);
+  if(!pl.length)return '';if(pl.length===7)return '<section class="card"><h3>Havuz ve sauna</h3><p class="sm mut">Her antrenmanın sonunda yüzme ve sauna var.</p></section>';
   return '<section class="card"><h3>Havuz ve sauna günlerin</h3><div class="scroller">'+DAYS.map((d,i)=>'<span class="chip'+(pl.indexOf(i)>=0?' pool':'')+'"'+(i===t?' style="outline:2px solid var(--acc)"':'')+'>'+DS[i]+(pl.indexOf(i)>=0?' · havuz':'')+'</span>').join('')+'</div><p class="sm mut">'+(pl.indexOf(t)>=0?'Bugün havuz günün; antrenmanın sonunda yüzme ve sauna var.':'Bugün havuz yok; antrenmanın sonunda kardiyo var. Sıradaki havuz günün '+DAYS[nx]+'.')+'</p></section>';
 }
 function vBugun(){
@@ -712,8 +714,8 @@ function vProgram(){
   const p=P(),wk=ui.week||weekOf(p);
   let h='<div class="scroller"><button class="chip'+(p.mode==='auto'?' on':'')+'" data-a="mode" data-v="auto">Önerilen program</button><button class="chip'+(p.mode==='custom'?' on':'')+'" data-a="mode" data-v="custom">Kendi programım</button><button class="chip'+(p.mode==='kosu'?' on':'')+'" data-a="mode" data-v="kosu">Koşu</button></div>';
   if(p.mode==='auto'){
-    const goalTxt={zay:'Zorlu zayıflama',kas:'Kilo ve kas alma',form:'Form koruma',rek:'Yağ yak, kas yap',kes:'Sıkı yağ yakımı, kas korumalı'}[G(p)],cur=weekOf(p),cy=plan(p,wk),nx=(p.seq||0)%cy.length,pd=POOL[p.sex].indexOf(dow())>=0;
-    h+='<div><h2>'+goalTxt+' · sıralı program</h2><p class="sm mut">'+cy.length+' antrenman sırayla ilerler. Hangi gün gelirsen sıradaki antrenmanı yaparsın; gelmediğin gün atlanmaz, kaldığın yerden devam edersin. Havuz günlerinde ('+POOL[p.sex].map(i=>DAYS[i]).join(', ')+') sona yüzme ve sauna, diğer günlerde kardiyo eklenir.</p></div>';
+    const goalTxt={zay:'Zorlu zayıflama',kas:'Kilo ve kas alma',form:'Form koruma',rek:'Yağ yak, kas yap',kes:'Sıkı yağ yakımı, kas korumalı'}[G(p)],cur=weekOf(p),cy=plan(p,wk),nx=(p.seq||0)%cy.length,pd=PD(p).indexOf(dow())>=0;
+    h+='<div><h2>'+goalTxt+' · sıralı program</h2><p class="sm mut">'+cy.length+' antrenman sırayla ilerler. Hangi gün gelirsen sıradaki antrenmanı yaparsın; gelmediğin gün atlanmaz, kaldığın yerden devam edersin. '+(p.pool==='yok'?'Her antrenmanın sonuna kardiyo eklenir.':p.pool==='her'?'Her antrenmanın sonunda yüzme ve sauna var.':'Havuz günlerinde ('+POOL[p.sex].map(i=>DAYS[i]).join(', ')+') sona yüzme ve sauna, diğer günlerde kardiyo eklenir.')+'</p></div>';
     h+=poolCard(p);
     h+='<div class="scroller">'+[1,2,3,4].map(i=>'<button class="chip'+(i===wk?' on':'')+'" data-a="week" data-v="'+i+'">Tur '+i+(i===cur?' · şimdi':'')+'</button>').join('')+'</div><div class="note info">'+WEEKNOTE[wk]+(p.age>=45?' Yaşına göre sıçramalı hareketler ve HIIT yerine eklem dostu seçenekler kondu, dinlenmeler uzatıldı.':'')+' Bugün '+(pd?'havuz günün; yüzme ve saunalı sürüm gösteriliyor.':'havuz günün değil; kardiyolu sürüm gösteriliyor.')+'</div>';
     cy.forEach(d=>{
@@ -722,7 +724,7 @@ function vProgram(){
       if(open){h+=(d.note?'<p class="sm mut">'+d.note+'</p>':'')+'<div>'+d.it.map(o=>exRow(o)).join('')+'</div><button class="btn sm ghost" data-a="start" data-v="d'+d.i+'">Bu antrenmanı başlat</button>'}
       h+='</section>'});
     h+='<div class="note">Üst üste en fazla 3 gün çalış, haftada en az 1 gün dinlen. Dinlenme gününde 45 dakikalık yürüyüş yeterli. Antrenman dışındaki saatlerde de günde 8-10 bin adımı hedefle.</div>';
-    h+='<section class="card"><h3>Havuz ve sauna nasıl kullanılır</h3><ul class="list"><li>Havuza ağırlık çalışmasından sonra gir. Yüzme hem ek kalori yakar hem kas ağrısını azaltır.</li><li>Saunaya en son gir: 8-12 dakika, sonra serin duş. Haftada en fazla 3-4 kez.</li><li>Saunadan önce ve sonra su iç. Tartıdaki ani düşüş su kaybıdır.</li><li>Baş dönmesi, çarpıntı ya da bulantıda hemen çık. Tansiyon ya da kalp rahatsızlığı varsa önce doktoruna danış.</li></ul></section>';
+    if(PD(p).length)h+='<section class="card"><h3>Havuz ve sauna nasıl kullanılır</h3><ul class="list"><li>Havuza ağırlık çalışmasından sonra gir. Yüzme hem ek kalori yakar hem kas ağrısını azaltır.</li><li>Saunaya en son gir: 8-12 dakika, sonra serin duş. Haftada en fazla 3-4 kez.</li><li>Saunadan önce ve sonra su iç. Tartıdaki ani düşüş su kaybıdır.</li><li>Baş dönmesi, çarpıntı ya da bulantıda hemen çık. Tansiyon ya da kalp rahatsızlığı varsa önce doktoruna danış.</li></ul></section>';
   }else if(p.mode==='kosu'){
     const rs=Math.min(p.rseq||0,RUNP.length-1);
     h+='<div><h2>Koşu: 3 km 15 dakika</h2><p class="sm mut">36 koşuluk sıralı plan; haftada 3 koşuyla yaklaşık 12 hafta sürer. Koşular arasında en az 1 gün ara ver. Bir koşu çok zor geldiyse ilerlemeden aynısını tekrarla.</p></div><div class="note info">3 km için 15 dakika iddialı bir hedef (5:00 /km). Şu an zorlanıyorsan plan sonunda 16-18 dakika da iyi bir sonuçtur; koşmaya devam ettikçe süre düşer. Nefes için burundan al, ağızdan ver; rahat koşularda konuşabilecek kadar yavaş koş.</div>';
@@ -798,6 +800,7 @@ function vProfil(){
   const num=(id,l,v,st)=>'<label class="f" for="pf_'+id+'">'+l+'<input id="pf_'+id+'" type="number" inputmode="decimal" step="'+(st||1)+'" value="'+(v==null?'':v)+'" data-c="pf" data-v="'+id+'"></label>';
   let h=ok?'<div><h2>Profil ve hedef</h2><p class="sm mut">Buradaki bilgiler programı, kaloriyi ve diyet listesini belirler.</p></div>':'<div><h2>Önce seni tanıyalım</h2><p class="sm mut">Yaşını, boyunu, kilonu ve hedef kilonu gir. Antrenman programın, günlük kalorin ve diyet listen bu ölçülere göre hazırlanır.</p></div>';
   h+='<section class="card"><label class="f" for="pf_name">Ad<input id="pf_name" value="'+esc(p.name)+'" data-c="pf" data-v="name" maxlength="24"></label><div class="grid2">'+sel('sex','Cinsiyet',[['k','Kadın'],['e','Erkek']],p.sex)+num('age','Yaş',p.age)+num('h','Boy (cm)',p.h)+num('w','Kilo (kg)',p.w,0.1)+num('target','Hedef kilo (kg)',p.target,0.5)+sel('goal','Hedef',[['oto','Az yağ, çok kas (VKİ ile)'],['zay','Zorlu zayıflama'],['kas','Kilo ve kas alma'],['form','Form koruma']],p.goal)+sel('level','Seviye',[['b','Yeni başlayan'],['i','Orta'],['a','İleri']],p.level)+sel('days','Haftada kaç gün',[[3,'3 gün'],[4,'4 gün'],[5,'5 gün'],[6,'6 gün']],p.days)+'</div></section>';
+  h+='<section class="card"><h3>Salonumda havuz ve sauna</h3><p class="sm mut">Varsa antrenman sonuna yüzme ve sauna, yoksa kardiyo eklenir.</p><div class="row wrap">'+[['yok','Yok'],['her','Var, her gün'],['gun','Var, kadın-erkek günleri ayrı']].map(o=>'<button class="chip'+(p.pool===o[0]?' on':'')+'" data-a="pool" data-v="'+o[0]+'">'+o[1]+'</button>').join('')+'</div>'+(p.pool==='gun'?'<p class="xs mut">Kadınlar Pazartesi, Çarşamba, Cumartesi; erkekler Salı, Perşembe, Pazar.</p>':'')+'</section>';
   h+='<section class="card"><h3>Yemediklerim ve alerjilerim</h3><p class="sm mut">Yemediğin ya da alerjin olan besinleri seç; diyet listesinde yerlerine uygun alternatif konur.</p><div class="row wrap">'+Object.keys(NO).map(k=>'<button class="chip'+((p.no||[]).indexOf(k)>=0?' on':'')+'" data-a="no" data-v="'+k+'">'+NO[k][0]+'</button>').join('')+'</div><p class="xs mut">Ciddi bir alerjin ya da çölyak hastalığın varsa listeyi doktorun ya da diyetisyeninle kontrol et; hazır yemeklerin ve paketli ürünlerin içeriğini mutlaka oku.</p></section>';
   if(!ok)return h+'<div class="note info">Yaş, boy, kilo ve hedef kiloyu girince program ve diyet listesi kendiliğinden açılır.</div><section class="card"><h3>Eski kayıtlarını geri yükle</h3><p class="sm mut">Daha önce yedek kodu aldıysan buraya yapıştır; bilgilerin ve kayıtların geri gelir. Yukarıdaki alanları doldurmana gerek kalmaz.</p><textarea id="bk" rows="4" aria-label="Yedek kodu" placeholder="Yedek kodunu buraya yapıştır" style="width:100%;font:13px/1.3 monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:8px">'+esc(ui.bk||'')+'</textarea>'+(ui.bkErr?'<p class="sm" style="color:var(--acc)">Kod okunamadı. Kodun tamamını kopyalayıp yeniden yapıştır.</p>':'')+'<button class="btn sm" data-a="bkIn">'+(ui.confirm==='bk'?'Geri yüklensin mi? Tekrar dokun':'Yedekten geri yükle')+'</button></section>';
   h+='<section class="card"><h3>Hesaplanan değerler</h3><table><tr><td>Vücut kitle indeksi</td><td>'+c.bmi.toFixed(1)+' · '+c.cat+'</td></tr><tr><td>Bazal metabolizma</td><td>'+c.bmr+' kcal</td></tr><tr><td>Günlük harcama</td><td>'+c.tdee+' kcal</td></tr><tr><td>Günlük hedef</td><td>'+c.kcal+' kcal</td></tr>'+(c.loss>0.05?'<tr><td>Beklenen haftalık kayıp</td><td>'+c.loss.toFixed(1).replace('.',',')+' kg</td></tr>':'')+(p.goal==='oto'?'<tr><td>VKİ değerine göre plan</td><td>'+{zay:'Önce yağ kaybı',kes:'Hedef kiloya kadar sıkı yağ yakımı',rek:'Yağ yak, kas yap',kas:'Yağsız kas kazanımı',form:'Hedefte, formu koru'}[G(p)]+'</td></tr>':'')+'<tr><td>Havuz günleri</td><td>'+POOL[p.sex].map(i=>DS[i]).join(', ')+'</td></tr></table></section>';
@@ -839,6 +842,7 @@ let lastTab='';const MOVED=typeof location!=='undefined'&&location.hostname.inde
 function render(){
   if(state.active>=state.profiles.length)state.active=0;
   state.profiles.forEach(p=>{if(p.run&&p.run.it&&p.run.it.some(o=>o.x==='str'))p.run.it=expStr(p.run.it).map(o=>o.done?o:Object.assign(o,{done:[0]}))});
+  state.profiles.forEach(p=>{if(!p.pool)p.pool=p.w>0?'gun':'yok'});
   state.profiles.forEach(p=>{if(p.w0==null&&p.w>0)p.w0=p.weights&&p.weights.length?p.weights[0].kg:p.w});
   state.profiles.forEach(p=>{if(p.sex==='e'&&!p.gm){p.gm=1;if(p.goal==='zay')p.goal='oto'}});
   state.profiles.forEach(p=>{if(p.dofs==null){p.dofs=Math.floor(Math.random()*60);try{localStorage.setItem('gucdefteri',JSON.stringify(state))}catch(e){}}});
@@ -913,6 +917,7 @@ const ACT={
   bkIn(){const el=$('#bk'),v=el?el.value.trim():'';if(v)ui.bk=v;if(!ui.bk)return false;if(!twice('bk'))return false;try{const s=JSON.parse(ui.bk);if(!s||!s.profiles||!s.profiles.length)throw 0;state=s;if(state.active>=state.profiles.length)state.active=0;ui.bk='';ui.bkErr=0;save()}catch(e){ui.bk='';ui.bkErr=1}},
   hold(v){const o=P().run.it[+v];startRest(parseInt(o.r)||30,EX[o.x].n);return false},
   diet(v){const p=P();if(!DM[v]||p.diet===v)return false;p.diet=v;p.meals={};save()},
+  pool(v){const p=P();if(['yok','her','gun'].indexOf(v)<0||p.pool===v)return false;p.pool=v;save()},
   no(v){const p=P();if(!NO[v])return false;p.no=p.no||[];const i=p.no.indexOf(v);if(i>=0)p.no.splice(i,1);else p.no.push(v);save()},
   kali(){P().custom.push({name:'Kalistenik 1: itme ve bacak',it:[S('jj',3,'40 sn'),S('fpu',4,'8-12'),S('pike',3,'8'),S('bdip',3,'10'),S('bsq',4,'15'),S('lu',3,'10 / bacak'),S('pl',3,'40 sn'),S('hol',3,'20 sn')]},{name:'Kalistenik 2: çekme ve karın',it:[C('rowm',5),S('irow',4,'10'),S('pullup',3,'maks.'),S('chin',3,'maks.'),S('sup',3,'12'),S('hkr',3,'10'),S('lg',3,'12'),S('splank',3,'30 sn')]},{name:'Kalistenik 3: tüm vücut',it:[S('burp',3,'10'),S('jsq',3,'12'),S('dpu',3,'8'),S('irow',3,'12'),S('wall',3,'40 sn'),S('mc',3,'30 sn'),S('lsit',3,'10 sn'),S('ht',3,'15')]});save()},
   swap(v){const a=v.split('-'),p=P(),k=(dietMeth()==='if'?['l','sa','d','t']:['b','sa','l','sb','d','t'])[+a[1]];if(!k)return false;p.swap=p.swap||{};const o=p.swap[a[0]]=p.swap[a[0]]||{};o[k]=(o[k]||0)+1;if(p.meals[a[0]])p.meals[a[0]][+a[1]]=0;save()},
