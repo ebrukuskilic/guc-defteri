@@ -405,6 +405,7 @@ const FOCD={'Göğüs':['cp','incp','pec','dfly','cross','pu'],'Sırt':['lat','r
 const fxT=fo=>{const FO=['Bacak','Kalça','Göğüs','Sırt','Omuz','Kol','Karın'],g=fo.slice().sort((a,b)=>FO.indexOf(a)-FO.indexOf(b)),n=g.length>1?4:6,kol=g.indexOf('Sırt')>=0?['bc','ham','bbc','tp']:g.length>1&&g.indexOf('Karın')<0?['tp','ohe','bc','ham']:FOCD.Kol,L=['Bacak','Kalça'],low=g.some(x=>L.indexOf(x)>=0),up=g.some(x=>L.indexOf(x)<0&&x!=='Karın'),sn=low&&!up?'Bacak ve kalça':up&&!low?'Göğüs, sırt, omuz':'Tüm vücut';
   const it=[C(low?'bike':'rowm',8,'Isınma')];g.forEach(x=>(x==='Kol'?kol:FOCD[x]).slice(0,n).forEach((e,j)=>it.push(S(e,j<2?4:3,{pl:'45 sn',splank:'30 sn',lu:'12 / bacak',bulg:'10 / bacak',kick:'15 / bacak',pu:'maks.'}[e]||'12-15',x==='Karın'?30:j<2?75:60))));
   return {t:'Odak günü: '+g.join(' + '),it,pool:[C('swim',20,'2 boy hızlı, 1 boy yavaş'),C('str',8,sn),C('sauna',10,'Duştan sonra tek tur')],land:[C('hiit',12,'1 dk hızlı + 1 dk yürüyüş × 6'),C('str',8,sn)]}};
+const HEAVY=['sq','rdl','dead','bench','bor','tbar','bsq','hack','lu','bulg','step','hy','kb','pullup','dip','pu'];
 function plan(p,week){
   const pd=PD(p).indexOf(dow())>=0,ag=p.age>=60?2:p.age>=45?1:0,fo=foc(p);
   const cyc=cycle(p);if(fo.length){cyc.pop();cyc.splice(Math.min(p.fxAt==null?cyc.length:p.fxAt,cyc.length),0,'FX')}
@@ -421,6 +422,11 @@ function plan(p,week){
         if(week===4)o.rest=Math.max(20,o.rest-15);
         if(k!=='C'&&k!=='FX'&&!o.fc&&fo.indexOf(EX[o.x].g)>=0)o.s=Math.min(5,o.s+1);
         if(['kas','rek','kes'].indexOf(G(p))>=0&&k!=='C'&&/^[0-9]/.test(o.r)&&o.r.indexOf('sn')<0){o.r=o.r.indexOf('/')>0?'8 / bacak':'8-10';o.rest=Math.max(o.rest,90)}
+        if(k!=='C'){const num=/^[0-9]/.test(o.r)&&o.r.indexOf('sn')<0,hv=HEAVY.indexOf(o.x)>=0,mn=n<=3||hv,st=week+(p.level==='a'?1:p.level==='b'?-1:0)-(ag?1:0);
+          if(num&&st>=3&&mn&&ag<2&&o.r.indexOf('/')<0){if(p.sex==='e'){o.r='6-8';o.rest=Math.max(o.rest,120)}else{if(o.r!=='8-10')o.r='10-12';o.rest=Math.max(o.rest,75)}}
+          if(num&&!mn&&o.r==='8-10'){o.r='10-12';o.rest=Math.min(o.rest,75)}
+          if(p.sex==='k'&&!mn&&st>=2)o.rest=Math.max(30,o.rest-15);
+          if(num)o.tq=ag>1||st<=1?'2-3 tekrar pay bırak':mn?(st===2?'2 tekrar pay bırak':st===3?'1-2 tekrar pay bırak':'1 tekrar pay bırak'):(st===2?'1 tekrar pay bırak':st===3?'son set tükenişe kadar':'son set drop set')}
       }else if(!EX[o.x].keep){let f=1;if(p.level==='b')f*=.8;if(G(p)==='kas')f*=.5;if(G(p)==='form')f*=.8;if(G(p)==='rek')f*=.75;o.m=Math.max(5,Math.round(o.m*f))}
       return o}).reduce((a,o)=>a.concat(o.x==='str'?(STRX[o.n]||STRX['Tüm vücut']).map(x=>({x,s:1,r:EX[x].side?'30 sn / taraf':'30 sn',rest:10,n:'Esneme'})):[o]),[]);
     return {k,i,title:t.t+(pd?' + havuz':''),note:t.note,pool:pd,sauna:pd,it};
@@ -691,7 +697,7 @@ const dietIdx=p=>daysSince(p.start)%28;
 function exRow(o,extra){
   const e=EX[o.x];if(!e)return '';
   const dose=o.m?o.m+' dk':o.s+' × '+esc(o.r);
-  return '<div class="ex"><button class="thumb" data-a="ex" data-v="'+o.x+'" aria-label="'+esc(e.n)+' nasıl yapılır">'+art(e.art,true)+'</button><div class="grow"><div class="nm">'+esc(e.n)+'</div><div class="xs mut">'+esc(o.n||(o.m?e.g:'Dinlenme '+(o.rest||60)+' sn'))+'</div></div><div class="dose">'+dose+'</div>'+(extra||'')+'</div>';
+  return '<div class="ex"><button class="thumb" data-a="ex" data-v="'+o.x+'" aria-label="'+esc(e.n)+' nasıl yapılır">'+art(e.art,true)+'</button><div class="grow"><div class="nm">'+esc(e.n)+'</div><div class="xs mut">'+esc(o.n||(o.m?e.g:'Dinlenme '+(o.rest||60)+' sn'+(o.tq?' · '+o.tq:'')))+'</div></div><div class="dose">'+dose+'</div>'+(extra||'')+'</div>';
 }
 function poolCard(p){
   const pl=PD(p),t=dow(),nx=[1,2,3,4,5,6,7].map(k=>(t+k)%7).find(d=>pl.indexOf(d)>=0);
@@ -734,6 +740,7 @@ function vProgram(){
       if(open){h+=(d.note?'<p class="sm mut">'+d.note+'</p>':'')+'<div>'+d.it.map(o=>exRow(o)).join('')+'</div><button class="btn sm ghost" data-a="start" data-v="d'+d.i+'">Bu antrenmanı başlat</button>'}
       h+='</section>'});
     h+='<div class="note">Üst üste en fazla 3 gün çalış, haftada en az 1 gün dinlen. Dinlenme gününde 45 dakikalık yürüyüş yeterli. Antrenman dışındaki saatlerde de günde 8-10 bin adımı hedefle.</div>';
+    h+='<section class="card"><h3>Zorluk nasıl ayarlanıyor</h3><ul class="list"><li><b>Pay:</b> Set bittiğinde formun bozulmadan daha kaç tekrar yapabileceğin. "1 tekrar pay bırak" yazıyorsa, bir tekrar daha yapabilecekken bırak. Ağırlığı buna göre seç; pay fazlaysa ağırlık hafif demektir.</li><li><b>Tükeniş:</b> Formu bozmadan bir tekrar daha yapamadığın nokta. Yalnızca makine ve tek eklemli hareketlerin son setinde istenir; squat gibi serbest ağırlıklarda istenmez.</li><li><b>Drop set:</b> Son set bitince ağırlığı dörtte bir kadar düşür, dinlenmeden yapabildiğin kadar devam et.</li><li><b>Ağırlık artışı:</b> Yazan tekrarların hepsini yazan payla bitirdiysen sonraki antrenmanda ağırlığı bir kademe artır.</li><li>'+(p.sex==='e'?'Senin programında ana hareketler ilerleyen turlarda 6-8 tekrara iner ve dinlenme 2 dakikaya çıkar; yardımcı hareketlerin son seti tükenişe, son turda drop sete gider.':'Senin programında ana hareketler ilerleyen turlarda 10-12 tekrara iner; yardımcı hareketlerde dinlenmeler kısalır, son set tükenişe, son turda drop sete gider.')+'</li><li>Yeni başlayanlarda bu teknikler bir tur geç, ileri seviyede bir tur erken başlar. 45 yaş üstünde bir kademe hafifler; 60 yaş üstünde tükeniş ve drop set kullanılmaz.</li></ul></section>';
     if(PD(p).length)h+='<section class="card"><h3>Havuz ve sauna nasıl kullanılır</h3><ul class="list"><li>Havuza ağırlık çalışmasından sonra gir. Yüzme hem ek kalori yakar hem kas ağrısını azaltır.</li><li>Saunaya en son gir: 8-12 dakika, sonra serin duş. Haftada en fazla 3-4 kez.</li><li>Saunadan önce ve sonra su iç. Tartıdaki ani düşüş su kaybıdır.</li><li>Baş dönmesi, çarpıntı ya da bulantıda hemen çık. Tansiyon ya da kalp rahatsızlığı varsa önce doktoruna danış.</li></ul></section>';
   }else if(p.mode==='kosu'){
     const rs=Math.min(p.rseq||0,RUNP.length-1);
@@ -831,7 +838,7 @@ function vKosu(p,r){
   return h;
 }
 let krInt=0,AC=null;
-const BUILD=41;
+const BUILD=42;
 function chkUpd(){try{if(typeof fetch!=='function'||typeof location==='undefined')return;fetch('./index.html?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const BUILD=(\d+);/.exec(t);if(m&&+m[1]>BUILD){let k='';try{k=sessionStorage.getItem('gdupd')}catch(e){}if(k!==m[1]){try{sessionStorage.setItem('gdupd',m[1])}catch(e){}location.reload()}}}).catch(()=>{})}catch(e){}}
 try{document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chkUpd()});chkUpd()}catch(e){}
 function beep(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=880;o.connect(g);g.connect(AC.destination);g.gain.value=.25;o.start();o.stop(AC.currentTime+.35)}catch(e){}}
@@ -844,7 +851,7 @@ function vRun(){
   let tot=0,dn=0;r.it.forEach(o=>{tot+=o.done.length;dn+=o.done.filter(Boolean).length});
   let h='<div class="row sp"><div class="grow"><div class="xs mut">Antrenman sürüyor · '+Math.max(1,Math.round((Date.now()-r.t0)/6e4))+' dk</div><h2>'+esc(r.title)+'</h2></div><span class="dose">'+dn+' / '+tot+'</span></div><div class="bar"><i style="width:'+(tot?dn/tot*100:0)+'%;background:var(--good)"></i></div>';
   r.it.forEach((o,i)=>{const e=EX[o.x];if(!e)return;
-    h+='<section class="card"><div class="row"><button class="thumb" data-a="ex" data-v="'+o.x+'" aria-label="'+esc(e.n)+' nasıl yapılır">'+art(e.art,true)+'</button><div class="grow"><div class="nm" style="font-weight:600">'+esc(e.n)+'</div><div class="xs mut">'+(o.m?o.m+' dk'+(o.n?' · '+esc(o.n):''):o.s+' × '+esc(o.r)+' · dinlenme '+(o.rest||60)+' sn')+'</div></div>'+
+    h+='<section class="card"><div class="row"><button class="thumb" data-a="ex" data-v="'+o.x+'" aria-label="'+esc(e.n)+' nasıl yapılır">'+art(e.art,true)+'</button><div class="grow"><div class="nm" style="font-weight:600">'+esc(e.n)+'</div><div class="xs mut">'+(o.m?o.m+' dk'+(o.n?' · '+esc(o.n):''):o.s+' × '+esc(o.r)+' · dinlenme '+(o.rest||60)+' sn'+(o.tq?' · '+esc(o.tq):''))+'</div></div>'+
       (o.m?'':/sn/.test(o.r)?'<button class="btn sm ghost" data-a="hold" data-v="'+i+'">'+(parseInt(o.r)||30)+' sn başlat</button>':'<label class="f" for="kg'+i+'" style="width:70px">kg<input class="mini" id="kg'+i+'" type="number" inputmode="decimal" step="0.5" value="'+(p.kg[o.x]||'')+'" data-c="kg" data-v="'+o.x+'" style="width:70px"></label>')+'</div>'+
       (o.m?'<div class="row"><button class="btn sm ghost grow" data-a="timer" data-v="'+i+'">Süreyi başlat</button><button class="btn sm grow'+(o.done[0]?'':' ghost')+'" data-a="set" data-v="'+i+'-0">'+(o.done[0]?'Tamamlandı ✓':'Tamamla')+'</button></div>'
         :'<div class="sets">'+o.done.map((d,j)=>'<button class="set'+(d?' on':'')+'" data-a="set" data-v="'+i+'-'+j+'" aria-label="'+(j+1)+'. set">'+(j+1)+'</button>').join('')+'</div>')+'</section>'});
