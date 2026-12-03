@@ -818,7 +818,7 @@ function vProfil(){
   h+='<section class="card"><h3>Hesaplanan değerler</h3><table><tr><td>Vücut kitle indeksi</td><td>'+c.bmi.toFixed(1)+' · '+c.cat+'</td></tr><tr><td>Bazal metabolizma</td><td>'+c.bmr+' kcal</td></tr><tr><td>Günlük harcama</td><td>'+c.tdee+' kcal</td></tr><tr><td>Günlük hedef</td><td>'+c.kcal+' kcal</td></tr>'+(c.loss>0.05?'<tr><td>Beklenen haftalık kayıp</td><td>'+c.loss.toFixed(1).replace('.',',')+' kg</td></tr>':'')+(p.goal==='oto'?'<tr><td>VKİ değerine göre plan</td><td>'+{zay:'Önce yağ kaybı',kes:'Hedef kiloya kadar sıkı yağ yakımı',rek:'Yağ yak, kas yap',kas:'Yağsız kas kazanımı',form:'Hedefte, formu koru'}[G(p)]+'</td></tr>':'')+'<tr><td>Havuz günleri</td><td>'+POOL[p.sex].map(i=>DS[i]).join(', ')+'</td></tr></table></section>';
   h+='<section class="card"><h3>Dönem</h3><p class="sm mut">Başlangıç '+trDate(p.start)+'. Antrenmanda '+weekOf(p)+'. tur, '+((p.seq||0)%cycle(p).length+1)+'. antrenman; diyette '+(dietIdx(p)+1)+'. gün.</p><button class="btn sm ghost" data-a="restart">'+(ui.confirm==='rs'?'Emin misin? Tekrar dokun':'Dönemi bugünden başlat')+'</button></section>';
   h+='<section class="card"><h3>Yedekleme</h3><p class="sm mut">Kayıtların bu telefonda durur. Telefon değiştirmeden ya da uygulamayı silmeden önce yedek kodunu oluşturup Notlar uygulamasına ya da kendine mesaj olarak sakla.</p><textarea id="bk" rows="3" aria-label="Yedek kodu" placeholder="Yedek kodu burada görünür ya da buraya yapıştırılır" style="width:100%;font:13px/1.3 monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:8px">'+esc(ui.bk||'')+'</textarea><div class="row"><button class="btn sm ghost grow" data-a="bkOut">Yedek kodu oluştur</button><button class="btn sm ghost grow" data-a="bkIn">'+(ui.confirm==='bk'?'Mevcut kayıtlar silinsin mi? Tekrar dokun':'Yedekten geri yükle')+'</button></div></section>';
-  return h;
+  return h+'<p class="xs mut" style="text-align:center">Sürüm '+BUILD+'</p>';
 }
 const mmss=l=>Math.floor(l/60)+':'+String(Math.floor(l%60)).padStart(2,'0');
 function vKosu(p,r){
@@ -831,6 +831,9 @@ function vKosu(p,r){
   return h;
 }
 let krInt=0,AC=null;
+const BUILD=40;
+function chkUpd(){try{if(typeof fetch!=='function'||typeof location==='undefined')return;fetch('./index.html?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const BUILD=(\d+);/.exec(t);if(m&&+m[1]>BUILD){let k='';try{k=sessionStorage.getItem('gdupd')}catch(e){}if(k!==m[1]){try{sessionStorage.setItem('gdupd',m[1])}catch(e){}location.reload()}}}).catch(()=>{})}catch(e){}}
+try{document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chkUpd()});chkUpd()}catch(e){}
 function beep(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=880;o.connect(g);g.connect(AC.destination);g.gain.value=.25;o.start();o.stop(AC.currentTime+.35)}catch(e){}}
 function krStep(k,r,now){k.i++;if(k.i>=r.segs.length){k.on=false;k.left=0;clearInterval(krInt)}else{k.left=r.segs[k.i][1];k.end=(now?Date.now():k.end)+k.left*1000}}
 function krTick(){const k=ui.kr,p=P(),r=p&&p.run;if(!k||!k.on||!r||!r.segs){clearInterval(krInt);return}const l=(k.end-Date.now())/1000;
