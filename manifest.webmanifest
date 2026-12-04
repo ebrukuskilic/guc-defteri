@@ -23,10 +23,29 @@
    "purpose": "any"
   },
   {
-   "src": "icon-512.png",
+   "src": "icon-512-maskable.png",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "maskable"
+  }
+ ],
+ "id": "./index.html",
+ "categories": [
+  "health",
+  "fitness",
+  "lifestyle"
+ ],
+ "shortcuts": [
+  {
+   "name": "Antrenmanı aç",
+   "short_name": "Antrenman",
+   "url": "./index.html",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
   }
  ]
 }
