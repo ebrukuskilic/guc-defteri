@@ -489,7 +489,7 @@ function calc(p){
   const bmr=10*p.w+6.25*p.h-5*p.age+(p.sex==='e'?5:-161);
   const af=p.days<=3?1.35:p.days<=5?1.45:1.55,tdee=bmr*af,floor=p.sex==='e'?1500:1200;
   let kcal=tdee;
-  if(G(p)==='zay'||G(p)==='kes')kcal=Math.max(floor,tdee-Math.min(tdee*(p.age<18?.1:p.age>=60?.15:p.age>=45?.2:.25),800));
+  if(G(p)==='zay'||G(p)==='kes'){let d=p.age<18?tdee*.1:p.age>=60?Math.min(tdee*.2,800):p.age>=45?Math.min(tdee*.28,900):1100;if(p.w-p.target<2)d=Math.min(d,500);kcal=Math.max(floor,tdee-d)}
   if(G(p)==='kas')kcal=tdee+(p.goal==='oto'?(p.w/(p.h*p.h/1e4)<18.5?350:p.w<p.target-1?250:150):250);if(G(p)==='rek')kcal=Math.max(floor,tdee-Math.min(tdee*.15,500));
   kcal=Math.round(kcal/10)*10;
   const hm=p.h/100,bmi=p.w/(hm*hm),refW=Math.min(p.w,27*hm*hm);
@@ -582,7 +582,7 @@ function dietDay(target,i){
   const half=(f,a)=>Math.max(f[4],Math.round(a*.5/f[4])*f[4]);
   let fix=0,sc=0,pk=0;
   slots.forEach(s=>s[1].forEach(([k,a])=>{const f=F[k];if(f[5])fix+=a*f[2];else if(lc&&CARB.indexOf(k)>=0)fix+=half(f,a)*f[2];else if(PROT.indexOf(k)>=0)pk+=a*f[2];else sc+=a*f[2]}));
-  const pm=Math.min(meth==='denge'?1.35:1.8,Math.max(.65,(target-fix)/(sc+pk))),m=sc?Math.min(3,Math.max(.6,(target-fix-pk*pm)/sc)):1;
+  const pm=Math.min(meth==='denge'?1.35:1.8,Math.max(.5,(target-fix)/(sc+pk))),m=sc?Math.min(3,Math.max(.45,(target-fix-pk*pm)/sc)):1;
   let tk=0,tp=0;
   const meals=slots.map(s=>{let mk=0;
     const items=s[1].map(([k,a,nt])=>{const f=F[k];const amt=f[5]?a:lc&&CARB.indexOf(k)>=0?half(f,a):Math.max(f[4],Math.round(a*(PROT.indexOf(k)>=0?pm:m)/f[4])*f[4]);
@@ -905,7 +905,7 @@ function vKosu(p,r){
   return h;
 }
 let krInt=0,AC=null;
-const BUILD=45;
+const BUILD=46;
 function chkUpd(){try{if(typeof fetch!=='function'||typeof location==='undefined')return;fetch('./index.html?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const BUILD=(\d+);/.exec(t);if(m&&+m[1]>BUILD){let k='';try{k=sessionStorage.getItem('gdupd')}catch(e){}if(k!==m[1]){const pp=P(),ae=document.activeElement;if((pp&&pp.run)||ui.rest||ui.sheet||(ae&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName)))return;try{sessionStorage.setItem('gdupd',m[1])}catch(e){}location.reload()}}}).catch(()=>{})}catch(e){}}
 try{document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){chkUpd();krResume()}});chkUpd()}catch(e){}
 function beep(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=880;o.connect(g);g.connect(AC.destination);g.gain.value=.25;o.start();o.stop(AC.currentTime+.35)}catch(e){}}
